@@ -17,7 +17,7 @@
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect x='2' y='2' width='60' height='60' rx='15' fill='%23161920' stroke='%23DAC7AA' stroke-opacity='0.35' stroke-width='2'/%3E%3Cpath d='M19 22.5H45M32 22.5V43.5M32 43.5L39.5 36' stroke='%23F4F1EA' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='43.5' cy='41.5' r='3' fill='%23DAC7AA'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect x='2' y='2' width='60' height='60' rx='15' fill='%2312141A' stroke='%23DAC7AA' stroke-opacity='0.4' stroke-width='2'/%3E%3Cpath d='M12.5 16H42.5L37.5 24H28.5V36.5L21 49V24H8L12.5 16Z' fill='%23F4F1EA'/%3E%3Cpath d='M28.5 24L32.5 31L21 49L28.5 36.5V24Z' fill='%23C8B292'/%3E%3Cpath d='M47.5 16V41H56L51 49H26.5L47.5 16Z' fill='%23F4F1EA'/%3E%3Cpath d='M47.5 16V33.5L39.5 41H26.5L47.5 16Z' fill='%23C8B292' opacity='0.65'/%3E%3C/svg%3E"
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -332,9 +332,16 @@
     <div class="navbar__shell">
       <a href="#top" class="brand" aria-label="Turbo Leads CRM Home">
         <span class="brand__mark" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-            <path d="M5 7H19M12 7V18M12 18L16.5 13.5" stroke="#F4F1EA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="18.5" cy="17.5" r="2" fill="#DAC7AA" />
+          <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="tl-p" x1="10" y1="12" x2="50" y2="52" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="65%" stop-color="#F1ECE2"/><stop offset="100%" stop-color="#DDD4C4"/></linearGradient>
+              <linearGradient id="tl-t" x1="20" y1="20" x2="54" y2="52" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#E6D5BA"/><stop offset="100%" stop-color="#A69377"/></linearGradient>
+            </defs>
+            <path d="M10.5 13H43.5L38 22H28V36L19.5 50.5V22H5.5L10.5 13Z" fill="url(#tl-p)"/>
+            <path d="M28 22L32.6 29.8L19.5 50.5L28 36V22Z" fill="url(#tl-t)"/>
+            <path d="M49 13V41.5H58.5L53 50.5H25.5L49 13Z" fill="url(#tl-p)"/>
+            <path d="M49 13V33L40 41.5H25.5L49 13Z" fill="url(#tl-t)" opacity="0.55"/>
+            <path d="M40 41.5H58.5L53 50.5H25.5L40 41.5Z" fill="url(#tl-p)"/>
           </svg>
         </span>
         <span>Turbo Leads <span class="brand__sub">CRM</span></span>
