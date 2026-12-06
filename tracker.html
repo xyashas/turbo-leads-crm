@@ -247,6 +247,55 @@
     }
     .kpi-cell { background: var(--card); padding: 20px 22px; }
 
+    /* Executive 6-Card Overview KPI Grid */
+    .kpi-grid-6 {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .metric-card {
+      position: relative; overflow: hidden;
+      background: var(--card); border: 1px solid var(--border); border-radius: 15px;
+      padding: 18px 20px 15px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      box-shadow: inset 0 1px 0 0 color-mix(in srgb, var(--foreground) 6%, transparent);
+      transition: border-color 160ms ease, transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .metric-card::after {
+      content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 1px;
+      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--card-accent, var(--foreground)) 32%, transparent), transparent);
+      pointer-events: none;
+    }
+    .metric-card:hover {
+      border-color: color-mix(in srgb, var(--card-accent, var(--foreground)) 32%, var(--border));
+      transform: translateY(-1px);
+    }
+    .metric-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .metric-label { font-size: 12px; font-weight: 600; color: var(--muted-foreground); letter-spacing: 0.005em; }
+    .metric-icon {
+      width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--card-accent, var(--foreground));
+      background: color-mix(in srgb, var(--card-accent, var(--foreground)) 11%, transparent);
+      border: 1px solid color-mix(in srgb, var(--card-accent, var(--foreground)) 22%, transparent);
+    }
+    .metric-body { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-height: 44px; }
+    .metric-val { font-size: 30px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; white-space: nowrap; }
+    .metric-spark { flex-shrink: 0; display: flex; align-items: flex-end; }
+    .metric-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+      font-size: 12px; color: var(--muted-foreground);
+    }
+    .metric-bar-track {
+      width: 100%; height: 5px; border-radius: 999px;
+      background: color-mix(in srgb, var(--foreground) 7%, var(--background));
+      overflow: hidden; position: relative;
+    }
+    .metric-bar-fill {
+      height: 100%; border-radius: 999px;
+      transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     /* Overview Day Strip Tiles */
     .day-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; }
     .day-tile {
@@ -336,6 +385,7 @@
     @media (max-width: 1080px) {
       .ov-mid-grid, .ov-bot-grid { grid-template-columns: 1fr; }
       .checkin-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .kpi-grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 960px) {
       .rail { display: none; }
@@ -350,6 +400,8 @@
     }
     @media (max-width: 600px) {
       .checkin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid-6 { grid-template-columns: 1fr; }
+      .metric-val { font-size: 26px; }
       .ov-hero-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .kpi-cell { padding: 14px 14px; }
       .pulse-hint { display: none; }
@@ -594,7 +646,13 @@
             <h1 id="pageTitle" style="font-size:15px; font-weight:650; letter-spacing:-0.015em; margin:0; white-space:nowrap;">Overview</h1>
           </div>
 
-          <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+          <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+            <!-- Instant Display Currency Switch (INR <-> USD, never mutates Sheet data) -->
+            <div class="seg" title="Switch display currency (Google Sheet stays in INR · 1 USD = ₹85)">
+              <button data-cur="INR" onclick="setCurrency('INR')" class="seg-btn mono">₹ INR</button>
+              <button data-cur="USD" onclick="setCurrency('USD')" class="seg-btn mono">$ USD</button>
+            </div>
+
             <!-- Single Unified Date Control -->
             <div class="relative" style="position:relative;">
               <div class="seg desk-only">
@@ -673,7 +731,7 @@
 
         <!-- ==================== VIEW 1: OVERVIEW ==================== -->
         <section id="view-overview" style="display:block;">
-          <div style="display:flex; flex-direction:column; gap:22px;">
+          <div style="display:flex; flex-direction:column; gap:20px;">
 
             <!-- Founder Greeting + Weekly 5-Slot Cap Ring -->
             <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:0 2px;">
@@ -681,51 +739,25 @@
                 <div id="founderGreeting" style="font-size:16px; font-weight:650; letter-spacing:-0.02em;">Good afternoon, Yashas</div>
                 <div id="founderDateLine" style="font-size:12px; color:var(--muted-foreground); margin-top:2px;">Your daily acquisition &amp; close pulse</div>
               </div>
-              <div id="weeklyCapBadge" class="panel" style="padding:7px 13px; border-radius:999px; display:inline-flex; align-items:center; gap:10px; font-size:12px;"></div>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div id="currencyRateBadge" style="display:none; font-size:11px; color:var(--muted-foreground); padding:5px 10px; border-radius:999px; border:1px solid var(--border); background:var(--card);" class="mono">Display: USD · 1 USD = ₹85</div>
+                <div id="weeklyCapBadge" class="panel" style="padding:7px 13px; border-radius:999px; display:inline-flex; align-items:center; gap:10px; font-size:12px;"></div>
+              </div>
             </div>
 
-            <!-- BAND 1: UNIFIED EXECUTIVE HERO + INTERACTIVE TRAJECTORY GRAPH -->
+            <!-- BAND 1A: 6 INDIVIDUAL EXECUTIVE KPI CARDS (REVENUE · AD SPEND · ROAS · CPL · WA LEADS · CLOSE RATE) -->
+            <div id="overviewKpiGrid" class="kpi-grid-6"></div>
+
+            <!-- BAND 1B: INTERACTIVE PERFORMANCE TRAJECTORY GRAPH -->
             <div class="panel panel-flush hero-panel">
-              <!-- Hero Numbers Row -->
-              <div class="ov-hero-top" style="padding:26px 26px 22px; border-bottom:1px solid var(--border);">
-                <div style="min-width:220px;">
-                  <div style="display:flex; align-items:center; gap:10px; margin-bottom:9px;">
-                    <span style="font-size:12px; font-weight:500; color:var(--muted-foreground);">Cash Collected</span>
-                    <span id="heroNetPill" class="pill-btn tint-ok mono" style="padding:2px 9px; cursor:default;">+₹0 net</span>
-                  </div>
-                  <div id="heroCashVal" class="tnum" style="font-size:38px; font-weight:700; letter-spacing:-0.04em; line-height:1;">₹0</div>
-                  <div id="heroCashSub" class="tnum" style="font-size:12px; color:var(--muted-foreground); margin-top:9px;">0 closed · ₹0 ad spend · ₹0 fees</div>
-                </div>
-
-                <!-- 3 Clean Editorial Side Metrics -->
-                <div class="ov-hero-stats">
-                  <div class="hero-stat">
-                    <div style="font-size:12px; color:var(--muted-foreground); margin-bottom:6px;">Blended ROAS</div>
-                    <div id="heroRoas" class="tnum" style="font-size:23px; font-weight:650; letter-spacing:-0.025em; line-height:1.1;">0.00x</div>
-                    <div id="heroCpl" class="mono" style="font-size:12px; color:var(--muted-foreground); margin-top:5px;">₹0 CPL</div>
-                  </div>
-                  <div class="hero-stat">
-                    <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
-                      <span style="font-size:12px; color:var(--muted-foreground);">Show → Close</span>
-                      <span id="heroHikeDot" style="display:none; width:6px; height:6px; border-radius:99px; background:var(--success);"></span>
-                    </div>
-                    <div id="heroCloseRate" class="tnum" style="font-size:23px; font-weight:650; letter-spacing:-0.025em; line-height:1.1;">0.0%</div>
-                    <div id="heroCloseSub" class="tnum" style="font-size:12px; color:var(--muted-foreground); margin-top:5px;">0 / 0 calls</div>
-                  </div>
-                  <div class="hero-stat">
-                    <div style="font-size:12px; color:var(--muted-foreground); margin-bottom:6px;">WA Leads</div>
-                    <div id="heroLeads" class="tnum" style="font-size:23px; font-weight:650; letter-spacing:-0.025em; line-height:1.1;">0</div>
-                    <div id="heroLeadsSub" class="tnum" style="font-size:12px; color:var(--muted-foreground); margin-top:5px;">0 bkd · 0 shw</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Interactive Chart Controls + Canvas -->
-              <div style="padding:18px 26px 22px;">
+              <div style="padding:18px 24px 20px;">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
-                  <div id="chartLegend" style="display:flex; align-items:center; gap:16px; font-size:12px; color:var(--muted-foreground);"></div>
+                  <div>
+                    <div style="font-size:14px; font-weight:650; letter-spacing:-0.015em;">Performance Trajectory</div>
+                    <div id="chartLegend" style="display:flex; align-items:center; gap:16px; font-size:12px; color:var(--muted-foreground); margin-top:4px;"></div>
+                  </div>
                   <div class="seg seg-sub">
-                    <button data-cmode="revenue" onclick="setChartMode('revenue')" class="seg-btn">Revenue</button>
+                    <button data-cmode="revenue" onclick="setChartMode('revenue')" class="seg-btn">Revenue &amp; Spend</button>
                     <button data-cmode="funnel" onclick="setChartMode('funnel')" class="seg-btn">Leads &amp; Calls</button>
                     <button data-cmode="close" onclick="setChartMode('close')" class="seg-btn">Close Rate</button>
                   </div>
@@ -1070,12 +1102,16 @@ function safeLoadData() {
   } catch (e) { return getSampleData(); }
 }
 
+const LS_CUR = "tl_crm_currency_v1";
+const USD_INR_RATE = 85;
+
 const state = {
   apiUrl: safeGet(LS_API) || "",
   isLive: false,
   syncedAt: "",
   view: "overview",
   chartMode: "revenue",
+  currency: safeGet(LS_CUR) === "USD" ? "USD" : "INR",
   range: "all",
   from: "",
   to: "",
@@ -1087,10 +1123,31 @@ const state = {
 
 let chartMeta = { pts: [], W: 1000, H: 260 };
 
+function setCurrency(cur) {
+  state.currency = cur === "USD" ? "USD" : "INR";
+  safeSet(LS_CUR, state.currency);
+  lastAnimatedCash = null;
+  renderAll();
+}
+
 // ============================================================================
-// FORMATTERS & UTILITIES
+// FORMATTERS & UTILITIES (Display-Only Currency Conversion · Sheet Stays INR)
 // ============================================================================
-const fmtINR  = n => "₹" + Math.round(Number(n || 0)).toLocaleString("en-IN");
+function fmtINR(n) {
+  const raw = Number(n || 0);
+  const neg = raw < 0;
+  const abs = Math.abs(raw);
+  if (state.currency === "USD") {
+    const usd = abs / USD_INR_RATE;
+    if (usd === 0) return "$0";
+    const str = usd < 100
+      ? usd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      : Math.round(usd).toLocaleString("en-US");
+    return (neg ? "-$" : "$") + str;
+  }
+  const str = Math.round(abs).toLocaleString("en-IN");
+  return (neg ? "-₹" : "₹") + str;
+}
 const fmtInt  = n => Math.round(Number(n || 0)).toLocaleString("en-IN");
 const fmtPct  = n => (Number(n || 0) * 100).toFixed(1) + "%";
 const fmtRoas = n => Number(n || 0).toFixed(2) + "x";
@@ -1098,11 +1155,21 @@ const isIsoDate = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || "").trim());
 const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 
 function fmtCompactINR(n) {
-  const v = Number(n || 0);
-  if (v === 0) return "₹0";
-  if (v >= 100000) return "₹" + (v / 100000).toFixed(1) + "L";
-  if (v >= 1000) return "₹" + (v / 1000).toFixed(v % 1000 === 0 ? 0 : 1) + "k";
-  return "₹" + Math.round(v);
+  const raw = Number(n || 0);
+  const neg = raw < 0;
+  const abs = Math.abs(raw);
+  if (state.currency === "USD") {
+    const usd = abs / USD_INR_RATE;
+    if (usd === 0) return "$0";
+    if (usd >= 1000000) return (neg ? "-$" : "$") + (usd / 1000000).toFixed(1) + "M";
+    if (usd >= 1000) return (neg ? "-$" : "$") + (usd / 1000).toFixed(usd % 1000 === 0 ? 0 : 1) + "k";
+    if (usd < 10) return (neg ? "-$" : "$") + (Math.round(usd * 10) / 10).toFixed(usd % 1 === 0 ? 0 : 1);
+    return (neg ? "-$" : "$") + Math.round(usd);
+  }
+  if (abs === 0) return "₹0";
+  if (abs >= 100000) return (neg ? "-₹" : "₹") + (abs / 100000).toFixed(1) + "L";
+  if (abs >= 1000) return (neg ? "-₹" : "₹") + (abs / 1000).toFixed(abs % 1000 === 0 ? 0 : 1) + "k";
+  return (neg ? "-₹" : "₹") + Math.round(abs);
 }
 
 function fmtShortDate(iso) {
@@ -1424,26 +1491,204 @@ function renderOverview(daily, leads, clients) {
       <span style="color:var(--muted-foreground);">Weekly Cap <b class="mono" style="color:${wkClosed >= cap ? 'var(--success)' : 'var(--foreground)'}; margin-left:4px;">${wkClosed}/${cap}</b> <span style="margin-left:3px;">onboardings</span></span>`;
   }
 
-  // Band 1: Hero Metrics
+  // Band 1A: 6 Dedicated Individual Executive KPI Cards + Bespoke Micro-Graphics
+  const avgSpendDay = daily.length ? spend / daily.length : 0;
+  const revSeries   = daily.map(d => Number(d.cash || 0));
+  const spendSeries = daily.map(d => Number(d.spend || 0));
+  const leadSeries  = daily.map(d => Number(d.leads || 0));
+  const cplSeries   = daily.filter(d => Number(d.leads || 0) > 0).map(d => Number(d.spend || 0) / Number(d.leads || 1));
+
+  function miniSparkSvg(vals, col, uid) {
+    const W = 92, H = 36, pad = 4;
+    if (!vals.length) {
+      return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><line x1="4" y1="${H-6}" x2="${W-4}" y2="${H-6}" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="3 3"/></svg>`;
+    }
+    const maxV = Math.max(...vals, 1);
+    const pts = vals.length === 1
+      ? [{ x: pad, y: H - pad - ((vals[0] / maxV) * (H - pad * 2)) }, { x: W - pad, y: H - pad - ((vals[0] / maxV) * (H - pad * 2)) }]
+      : vals.map((v, i) => ({
+          x: pad + (i / (vals.length - 1)) * (W - pad * 2),
+          y: H - pad - ((v / maxV) * (H - pad * 2))
+        }));
+    const allZero = vals.every(v => v === 0);
+    if (allZero) {
+      return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+        <line x1="${pad}" y1="${H-7}" x2="${W-pad}" y2="${H-7}" stroke="${col}" stroke-opacity="0.35" stroke-width="1.6" stroke-dasharray="3 3"/>
+        <circle cx="${W-pad}" cy="${H-7}" r="2.8" fill="${col}" fill-opacity="0.55"/>
+      </svg>`;
+    }
+    const dLine = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+    const dArea = `${dLine} L ${pts[pts.length - 1].x.toFixed(1)} ${H - 2} L ${pts[0].x.toFixed(1)} ${H - 2} Z`;
+    const last = pts[pts.length - 1];
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+      <defs>
+        <linearGradient id="sp_${uid}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${col}" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="${col}" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+      <path d="${dArea}" fill="url(#sp_${uid})"/>
+      <path d="${dLine}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="3" fill="${col}" stroke="var(--card)" stroke-width="1.5"/>
+    </svg>`;
+  }
+
+  function miniBarsSvg(vals, col) {
+    const W = 92, H = 36;
+    const arr = vals.length ? vals.slice(-8) : [0];
+    const maxV = Math.max(...arr, 1);
+    const gap = 3;
+    const bw = Math.min(12, Math.max(5, Math.floor((W - gap * (arr.length - 1)) / arr.length)));
+    const totalW = arr.length * bw + (arr.length - 1) * gap;
+    const startX = W - totalW;
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${
+      arr.map((v, i) => {
+        const bh = v > 0 ? Math.max(5, Math.round((v / maxV) * (H - 6))) : 3;
+        const x = startX + i * (bw + gap);
+        const y = H - 2 - bh;
+        const op = v > 0 ? (i === arr.length - 1 ? 0.95 : 0.45 + 0.35 * (v / maxV)) : 0.18;
+        return `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="2.5" fill="${col}" fill-opacity="${op.toFixed(2)}"/>`;
+      }).join("")
+    }</svg>`;
+  }
+
+  function miniRingSvg(rate, col) {
+    const S = 44, r = 17, cx = 22, cy = 22;
+    const c = 2 * Math.PI * r;
+    const frac = Math.max(0, Math.min(rate / 0.40, 1));
+    const t25Angle = (0.25 / 0.40) * 2 * Math.PI - Math.PI / 2;
+    const tx = cx + r * Math.cos(t25Angle);
+    const ty = cy + r * Math.sin(t25Angle);
+    return `<svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" aria-hidden="true">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="4" stroke-opacity="0.7"/>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"
+        stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - frac)).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/>
+      <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="2.2" fill="var(--warning)" stroke="var(--card)" stroke-width="1"/>
+    </svg>`;
+  }
+
+  const roasPct = Math.min((roas / 5) * 100, 100);
+  const roasLabel = roas >= 3 ? "Scaling target hit" : roas >= 1 ? "Profitable" : spend > 0 ? "Pre-close" : "Waiting";
+  const roasColor = roas >= 3 ? "var(--success)" : roas >= 1 ? "var(--warning)" : "var(--chart-2)";
+  const closeColor = showToClose >= 0.25 ? "var(--success)" : showToClose >= 0.15 ? "var(--warning)" : "var(--chart-2)";
+  const netColor = net >= 0 ? "var(--success)" : "var(--error)";
+
+  document.getElementById("overviewKpiGrid").innerHTML = `
+    <!-- 1. REVENUE -->
+    <div class="metric-card" style="--card-accent:var(--success);">
+      <div class="metric-top">
+        <span class="metric-label">Revenue</span>
+        <span class="metric-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </span>
+      </div>
+      <div class="metric-body">
+        <div id="heroCashVal" class="metric-val tnum" style="color:${cash > 0 ? 'var(--success)' : 'var(--foreground)'};">${fmtINR(cash)}</div>
+        <div class="metric-spark">${miniSparkSvg(revSeries, "var(--success)", "rev")}</div>
+      </div>
+      <div class="metric-foot">
+        <span class="tnum"><b style="color:var(--foreground); font-weight:600;">${fmtInt(closed)}</b> deal${closed === 1 ? "" : "s"} closed</span>
+        <span class="mono" style="color:${netColor}; font-weight:600;">Net ${net >= 0 ? "+" : ""}${fmtINR(net)}</span>
+      </div>
+    </div>
+
+    <!-- 2. AD SPEND -->
+    <div class="metric-card" style="--card-accent:var(--warning);">
+      <div class="metric-top">
+        <span class="metric-label">Ad Spend</span>
+        <span class="metric-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        </span>
+      </div>
+      <div class="metric-body">
+        <div class="metric-val tnum">${fmtINR(spend)}</div>
+        <div class="metric-spark">${miniSparkSvg(spendSeries, "var(--warning)", "spd")}</div>
+      </div>
+      <div class="metric-foot">
+        <span class="mono">Avg <b style="color:var(--foreground); font-weight:600;">${fmtINR(avgSpendDay)}</b>/day</span>
+        <span class="mono">2% fee ${fmtINR(fee)}</span>
+      </div>
+    </div>
+
+    <!-- 3. BLENDED ROAS -->
+    <div class="metric-card" style="--card-accent:${roasColor};">
+      <div class="metric-top">
+        <span class="metric-label">Blended ROAS</span>
+        <span class="metric-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </span>
+      </div>
+      <div class="metric-body" style="flex-direction:column; align-items:stretch; gap:10px;">
+        <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px;">
+          <div class="metric-val tnum" style="color:${roas >= 3 ? 'var(--success)' : 'var(--foreground)'};">${fmtRoas(roas)}</div>
+          <span style="font-size:11px; font-weight:600; color:${roasColor};">${roasLabel}</span>
+        </div>
+        <div class="metric-bar-track" title="Target: 3.00x ROAS">
+          <div class="metric-bar-fill" style="width:${roasPct.toFixed(1)}%; background:${roasColor};"></div>
+          <div style="position:absolute; left:60%; top:0; bottom:0; width:1.5px; background:var(--foreground); opacity:0.35;"></div>
+        </div>
+      </div>
+      <div class="metric-foot">
+        <span class="mono">Target <b style="color:var(--foreground); font-weight:600;">3.00x+</b></span>
+        <span class="mono">${spend > 0 ? fmtINR(cash) + " / " + fmtINR(spend) : "No spend yet"}</span>
+      </div>
+    </div>
+
+    <!-- 4. COST PER LEAD (CPL) -->
+    <div class="metric-card" style="--card-accent:var(--chart-3);">
+      <div class="metric-top">
+        <span class="metric-label">Cost Per Lead (CPL)</span>
+        <span class="metric-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        </span>
+      </div>
+      <div class="metric-body">
+        <div class="metric-val tnum">${wa > 0 ? fmtINR(cpl) : "—"}</div>
+        <div class="metric-spark">${miniSparkSvg(cplSeries, "var(--chart-3)", "cpl")}</div>
+      </div>
+      <div class="metric-foot">
+        <span class="mono">${wa > 0 ? fmtINR(spend) + " ÷ " + fmtInt(wa) + " leads" : "Waiting for leads"}</span>
+        <span>Click-to-WA</span>
+      </div>
+    </div>
+
+    <!-- 5. WHATSAPP LEADS -->
+    <div class="metric-card" style="--card-accent:var(--chart-2);">
+      <div class="metric-top">
+        <span class="metric-label">WhatsApp Leads</span>
+        <span class="metric-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </span>
+      </div>
+      <div class="metric-body">
+        <div class="metric-val tnum">${fmtInt(wa)}</div>
+        <div class="metric-spark">${miniBarsSvg(leadSeries, "var(--chart-2)")}</div>
+      </div>
+      <div class="metric-foot">
+        <span class="tnum"><b style="color:var(--foreground); font-weight:600;">${fmtInt(booked)}</b> booked · <b style="color:var(--foreground); font-weight:600;">${fmtInt(showed)}</b> showed</span>
+        <span class="mono">${fmtPct(msgToShow)} show</span>
+      </div>
+    </div>
+
+    <!-- 6. SHOW -> CLOSE RATE -->
+    <div class="metric-card" style="--card-accent:${closeColor};">
+      <div class="metric-top">
+        <span class="metric-label">Show → Close Rate</span>
+        <span class="metric-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </span>
+      </div>
+      <div class="metric-body">
+        <div class="metric-val tnum" style="color:${showToClose >= 0.25 ? 'var(--success)' : 'var(--foreground)'};">${fmtPct(showToClose)}</div>
+        <div class="metric-spark">${miniRingSvg(showToClose, closeColor)}</div>
+      </div>
+      <div class="metric-foot">
+        <span class="tnum"><b style="color:var(--foreground); font-weight:600;">${fmtInt(closed)}</b> / ${fmtInt(showed)} showed</span>
+        <span style="color:${showed >= 5 && showToClose >= 0.25 ? 'var(--success)' : 'var(--muted-foreground)'}; font-weight:${showed >= 5 && showToClose >= 0.25 ? '600' : '400'};">${showed >= 5 && showToClose >= 0.25 ? "+30% Ready ✓" : "25% hike goal"}</span>
+      </div>
+    </div>
+  `;
   animateCash(document.getElementById("heroCashVal"), cash);
-  const netPill = document.getElementById("heroNetPill");
-  netPill.textContent = `${net >= 0 ? "+" : ""}${fmtINR(net)} net`;
-  netPill.className = `pill-btn mono ${net >= 0 ? "tint-ok" : "tint-err"}`;
-  document.getElementById("heroCashSub").textContent = `${closed} closed · ${fmtINR(spend)} Meta spend · ${fmtINR(fee)} gateway fee`;
-
-  const roasEl = document.getElementById("heroRoas");
-  roasEl.textContent = fmtRoas(roas);
-  roasEl.style.color = roas >= 3 ? "var(--success)" : "var(--foreground)";
-  document.getElementById("heroCpl").textContent = wa ? `${fmtINR(cpl)} CPL` : "— CPL";
-
-  const crEl = document.getElementById("heroCloseRate");
-  crEl.textContent = fmtPct(showToClose);
-  crEl.style.color = showToClose >= 0.25 ? "var(--success)" : "var(--foreground)";
-  document.getElementById("heroCloseSub").textContent = `${closed} / ${showed} calls`;
-  document.getElementById("heroHikeDot").style.display = (showed >= 5 && showToClose >= 0.25) ? "inline-block" : "none";
-
-  document.getElementById("heroLeads").textContent = fmtInt(wa);
-  document.getElementById("heroLeadsSub").textContent = `${booked} bkd · ${showed} shw`;
 
   // Interactive Trajectory Chart
   renderOverviewChart(daily);
@@ -1673,7 +1918,7 @@ function renderOverviewChart(daily) {
   document.querySelectorAll("[data-cmode]").forEach(b => b.classList.toggle("active", b.dataset.cmode === state.chartMode));
 
   const legends = {
-    revenue: `<span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:8px;height:8px;border-radius:99px;background:var(--success);display:inline-block;"></i>Cash Collected</span><span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:12px;height:1.5px;background:var(--chart-2);display:inline-block;"></i>Meta Ad Spend</span>`,
+    revenue: `<span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:8px;height:8px;border-radius:99px;background:var(--success);display:inline-block;"></i>Revenue</span><span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:8px;height:8px;border-radius:99px;background:var(--warning);display:inline-block;"></i>Meta Ad Spend</span>`,
     funnel:  `<span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:9px;height:9px;border-radius:3px;background:var(--chart-2);opacity:0.6;display:inline-block;"></i>WA Leads</span><span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:8px;height:8px;border-radius:99px;background:var(--success);display:inline-block;"></i>Showed Up</span>`,
     close:   `<span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:8px;height:8px;border-radius:99px;background:var(--success);display:inline-block;"></i>Close Rate %</span><span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:12px;height:1.5px;background:var(--warning);display:inline-block;"></i>25% Trigger</span>`
   };
@@ -1689,7 +1934,7 @@ function renderOverviewChart(daily) {
 
   const W = Math.max(1020, daily.length * 88);
   const H = 258;
-  const padL = 54, padR = 26, padT = 26, padB = 34;
+  const padL = 56, padR = 26, padT = 26, padB = 34;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
   const step = plotW / daily.length;
@@ -1698,17 +1943,24 @@ function renderOverviewChart(daily) {
   let svg = `<svg id="mainChartSvg" viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; min-width:580px; display:block; user-select:none;" role="img" aria-label="Performance chart">
     <defs>
       <linearGradient id="areaEmerald" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="var(--success)" stop-opacity="0.25" />
+        <stop offset="0%" stop-color="var(--success)" stop-opacity="0.28" />
         <stop offset="75%" stop-color="var(--success)" stop-opacity="0.04" />
         <stop offset="100%" stop-color="var(--success)" stop-opacity="0.0" />
+      </linearGradient>
+      <linearGradient id="areaAmber" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--warning)" stop-opacity="0.22" />
+        <stop offset="80%" stop-color="var(--warning)" stop-opacity="0.03" />
+        <stop offset="100%" stop-color="var(--warning)" stop-opacity="0.0" />
       </linearGradient>
     </defs>`;
 
   let pts = [];
 
   if (state.chartMode === "revenue") {
-    const rawMax = Math.max(...daily.map(d => Math.max(d.cash || 0, d.spend || 0)), 10000);
-    const maxVal = niceCeil(rawMax * 1.15, 4);
+    const rawMax = Math.max(...daily.map(d => Math.max(d.cash || 0, d.spend || 0)), 100);
+    const maxVal = state.currency === "USD"
+      ? niceCeil((rawMax / USD_INR_RATE) * 1.2, 4) * USD_INR_RATE
+      : niceCeil(rawMax * 1.2, 4);
     for (let i = 0; i <= 4; i++) {
       const y = padT + (plotH * i) / 4;
       const v = maxVal * (1 - i / 4);
@@ -1716,16 +1968,25 @@ function renderOverviewChart(daily) {
       svg += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)" class="mono">${fmtCompactINR(v)}</text>`;
     }
     pts = daily.map((d, i) => ({ x: padL + i * step + step / 2, y: baseY - ((d.cash || 0) / maxVal) * plotH, d }));
-    const spendPts = daily.map((d, i) => ({ x: padL + i * step + step / 2, y: baseY - ((d.spend || 0) / maxVal) * plotH }));
+    const spendPts = daily.map((d, i) => ({ x: padL + i * step + step / 2, y: baseY - ((d.spend || 0) / maxVal) * plotH, d }));
 
     if (pts.length > 1) {
+      const spendD = smoothPath(spendPts);
+      svg += `<path d="${spendD} L ${spendPts[spendPts.length - 1].x.toFixed(1)} ${baseY} L ${spendPts[0].x.toFixed(1)} ${baseY} Z" fill="url(#areaAmber)" class="svg-area" />`;
+      svg += `<path d="${spendD}" fill="none" stroke="var(--warning)" stroke-width="2" stroke-linecap="round" stroke-opacity="0.88" class="svg-draw" />`;
+      spendPts.forEach(sp => {
+        if ((sp.d.spend || 0) > 0) {
+          svg += `<circle cx="${sp.x.toFixed(1)}" cy="${sp.y.toFixed(1)}" r="3.5" fill="var(--warning)" stroke="var(--card)" stroke-width="1.5" />`;
+        }
+      });
+
       const lineD = smoothPath(pts);
       svg += `<path d="${lineD} L ${pts[pts.length - 1].x.toFixed(1)} ${baseY} L ${pts[0].x.toFixed(1)} ${baseY} Z" fill="url(#areaEmerald)" class="svg-area" />`;
       svg += `<path d="${lineD}" fill="none" stroke="var(--success)" stroke-width="2.4" stroke-linecap="round" class="svg-draw" />`;
-      svg += `<path d="${smoothPath(spendPts)}" fill="none" stroke="var(--chart-2)" stroke-width="1.4" stroke-dasharray="4 4" stroke-opacity="0.7" />`;
     } else {
-      const p = pts[0];
-      svg += `<rect x="${p.x - 18}" y="${p.y}" width="36" height="${Math.max(baseY - p.y, 3)}" rx="6" fill="var(--success)" />`;
+      const p = pts[0], sp = spendPts[0];
+      svg += `<rect x="${sp.x - 24}" y="${sp.y}" width="20" height="${Math.max(baseY - sp.y, 3)}" rx="5" fill="var(--warning)" fill-opacity="0.85" />`;
+      svg += `<rect x="${p.x + 4}" y="${p.y}" width="20" height="${Math.max(baseY - p.y, 3)}" rx="5" fill="var(--success)" />`;
     }
 
   } else if (state.chartMode === "funnel") {
@@ -3041,6 +3302,9 @@ function renderAll() {
   const { daily, leads, clients } = getFiltered();
 
   document.querySelectorAll("[data-range]").forEach(b => b.classList.toggle("active", b.dataset.range === state.range));
+  document.querySelectorAll("[data-cur]").forEach(b => b.classList.toggle("active", b.dataset.cur === state.currency));
+  const curBadge = document.getElementById("currencyRateBadge");
+  if (curBadge) curBadge.style.display = state.currency === "USD" ? "inline-flex" : "none";
   const tag = document.getElementById("customRangeTag");
   if (state.range === "custom" && (state.from || state.to)) {
     tag.style.display = "inline";
