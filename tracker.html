@@ -215,8 +215,28 @@
     select option { background: var(--card); color: var(--foreground); }
     .inline-sel {
       background: transparent; color: var(--foreground); border: 1px solid var(--border);
-      border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 500; cursor: pointer;
+      border-radius: 8px; padding: 4px 7px; font-size: 12px; font-weight: 500; cursor: pointer;
+      max-width: 142px;
     }
+    .inline-date {
+      background: var(--background); color: var(--foreground); border: 1px solid var(--border);
+      border-radius: 8px; padding: 4px 7px; font-size: 12px; font-weight: 500; cursor: pointer;
+      width: 124px; transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .inline-date:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 16%, transparent); }
+    .inline-date.due-over { border-color: color-mix(in srgb, var(--error) 65%, var(--border)); color: var(--error); }
+    .inline-date.due-today { border-color: color-mix(in srgb, var(--warning) 70%, var(--border)); color: var(--warning); }
+    .tbl-compact th, .tbl-compact td { padding: 12px 9px; }
+    .tbl-compact th:first-child, .tbl-compact td:first-child { padding-left: 20px; }
+    .tbl-compact th:last-child, .tbl-compact td:last-child { padding-right: 20px; }
+    .fu-chip {
+      height: 26px; padding: 0 8px; border-radius: 7px; font-size: 11px; font-weight: 600;
+      background: var(--background); color: var(--muted-foreground); border: 1px solid var(--border);
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+      transition: background 110ms ease, color 110ms ease, border-color 110ms ease;
+    }
+    .fu-chip:hover { color: var(--foreground); border-color: color-mix(in srgb, var(--foreground) 22%, var(--border)); background: color-mix(in srgb, var(--foreground) 5%, transparent); }
+    .fu-chip.done:hover { color: var(--success); border-color: color-mix(in srgb, var(--success) 55%, var(--border)); background: color-mix(in srgb, var(--success) 10%, transparent); }
 
     /* Hairline 1px Metric Grids */
     .kpi-grid-4 {
@@ -506,6 +526,14 @@
           <span id="navBadgeLeads" class="mono" style="font-size:12px; color:var(--muted-foreground);">0</span>
         </button>
 
+        <button data-nav="followups" onclick="setView('followups')" class="nav-btn">
+          <span style="display:flex; align-items:center; gap:10px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Follow-Ups
+          </span>
+          <span id="navBadgeFollowups" class="mono" style="font-size:12px; color:var(--muted-foreground);">0</span>
+        </button>
+
         <button data-nav="clients" onclick="setView('clients')" class="nav-btn">
           <span style="display:flex; align-items:center; gap:10px;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
@@ -534,9 +562,10 @@
             <button onclick="openModal('connectModal')" style="font-size:12px; font-weight:500; color:var(--link); background:none; border:none; cursor:pointer; padding:0;">Connect</button>
           </div>
           <div id="lastSyncText" style="font-size:12px; color:var(--muted-foreground); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Sheet not linked yet</div>
+          <div id="metaSyncText" style="font-size:12px; color:var(--muted-foreground); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:none;">Meta: —</div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-            <button onclick="syncFromSheet(false)" id="syncBtnSide" class="btn-ghost" style="height:28px;">Refresh</button>
-            <button onclick="syncFromSheet(true)" id="metaSyncBtnSide" class="btn-ghost" style="height:28px;">Pull Meta</button>
+            <button onclick="syncFromSheet(false, false)" id="syncBtnSide" class="btn-ghost" style="height:28px;">Refresh</button>
+            <button onclick="syncFromSheet(true, true)" id="metaSyncBtnSide" class="btn-ghost" style="height:28px;">Pull Meta</button>
           </div>
         </div>
         <div style="display:grid; grid-template-columns:1fr auto; gap:6px;">
@@ -624,6 +653,7 @@
           <button data-nav-m="overview" onclick="setView('overview')" class="utab" style="margin-right:14px;">Overview</button>
           <button data-nav-m="daily" onclick="setView('daily')" class="utab" style="margin-right:14px;">Daily Log</button>
           <button data-nav-m="leads" onclick="setView('leads')" class="utab" style="margin-right:14px;">Leads</button>
+          <button data-nav-m="followups" onclick="setView('followups')" class="utab" style="margin-right:14px;">Follow-Ups</button>
           <button data-nav-m="clients" onclick="setView('clients')" class="utab" style="margin-right:14px;">Clients</button>
           <button data-nav-m="payments" onclick="setView('payments')" class="utab" style="margin-right:0;">Payments</button>
         </div>
@@ -631,6 +661,15 @@
 
       <!-- MAIN CANVAS -->
       <main class="canvas">
+
+        <!-- LIVE SYNC HEALTH BANNER (Hidden unless backend script outdated or Meta API errors) -->
+        <div id="syncAlertBanner" style="display:none; margin-bottom:18px; padding:12px 16px; border-radius:12px; border:1px solid color-mix(in srgb, var(--error) 45%, transparent); background:color-mix(in srgb, var(--error) 10%, var(--card)); align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+            <span style="width:8px; height:8px; border-radius:99px; background:var(--error); flex-shrink:0;"></span>
+            <span id="syncAlertText" style="font-size:12px; font-weight:500; color:var(--foreground); line-height:1.45;"></span>
+          </div>
+          <button onclick="syncFromSheet(true, true)" class="btn-ghost" style="height:28px; flex-shrink:0;">Retry Sync</button>
+        </div>
 
         <!-- ==================== VIEW 1: OVERVIEW ==================== -->
         <section id="view-overview" style="display:block;">
@@ -830,6 +869,23 @@
           </div>
         </section>
 
+        <!-- ==================== VIEW 3B: FOLLOW-UPS QUEUE ==================== -->
+        <section id="view-followups" style="display:none;">
+          <div style="display:flex; flex-direction:column; gap:20px;">
+            <div id="followupsSummary" class="kpi-grid-4"></div>
+
+            <div class="panel panel-flush">
+              <div style="padding:0 22px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+                <div id="followupFilterTabs" style="display:flex; align-items:center; overflow-x:auto;"></div>
+                <div style="display:flex; align-items:center; gap:8px; padding:10px 0;">
+                  <input id="followupSearch" type="text" placeholder="Search lead, phone, notes..." oninput="renderFollowupsView()" class="inp" style="width:220px;" />
+                </div>
+              </div>
+              <div id="followupsContainer" style="width:100%;"></div>
+            </div>
+          </div>
+        </section>
+
         <!-- ==================== VIEW 4: ACTIVE CLIENTS ==================== -->
         <section id="view-clients" style="display:none;">
           <div style="display:flex; flex-direction:column; gap:20px;">
@@ -909,13 +965,13 @@
 
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
         <button onclick="saveApiUrl()" class="btn-pri">Save &amp; Sync Live</button>
-        <button onclick="syncFromSheet(true);closeModal('connectModal')" class="btn-ghost" style="height:34px;">Pull Meta Ads Now</button>
+        <button onclick="syncFromSheet(true, true);closeModal('connectModal')" class="btn-ghost" style="height:34px;">Pull Meta Ads Now</button>
         <button onclick="loadDemoMode()" class="btn-ghost" style="height:34px;">Sample Data</button>
       </div>
 
       <div style="padding:14px; border-radius:12px; background:var(--background); border:1px solid var(--border); font-size:12px; color:var(--muted-foreground); line-height:1.55;">
-        <div style="font-weight:600; color:var(--foreground); margin-bottom:4px;">Zero-Sheet Workflow</div>
-        Meta Ads pull hourly, Razorpay payments capture in real time, and every inline Booked / Showed / Lead / 5-Star Review edit here writes directly back to your Google Sheet.
+        <div style="font-weight:600; color:var(--foreground); margin-bottom:4px;">Zero-Sheet Verified Sync (v3)</div>
+        Meta Ads pull every 15 minutes + automatically on load, Razorpay payments capture in real time, and every Booked / Showed / Lead / 5-Star Review edit is verified directly against your Google Sheet before confirming.
       </div>
     </div>
   </div>
@@ -951,7 +1007,7 @@ const STAGES = [
   "Closed Won",
   "Lost"
 ];
-const GHL_OPTS = ["Yes ($97-$497/mo)", "Agency Owner", "No - Starting Fresh"];
+const GHL_OPTS = ["Yes ($97–$497/mo)", "Agency Owner", "No - Starting Fresh"];
 const SHOW_OPTS = ["Pending", "Yes", "No-Show"];
 const REVIEW_SHEET_VALS = ["Pending", "Requested", "5-Star Received"];
 
@@ -1025,6 +1081,7 @@ const state = {
   to: "",
   inspectDay: isoDay(0),
   leadFilter: "all",
+  followupFilter: "scheduled",
   data: safeLoadData()
 };
 
@@ -1037,6 +1094,7 @@ const fmtINR  = n => "₹" + Math.round(Number(n || 0)).toLocaleString("en-IN");
 const fmtInt  = n => Math.round(Number(n || 0)).toLocaleString("en-IN");
 const fmtPct  = n => (Number(n || 0) * 100).toFixed(1) + "%";
 const fmtRoas = n => Number(n || 0).toFixed(2) + "x";
+const isIsoDate = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || "").trim());
 const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 
 function fmtCompactINR(n) {
@@ -1074,17 +1132,77 @@ function showToast(msg, tone = "ok") {
   setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 180ms"; setTimeout(() => el.remove(), 200); }, 2500);
 }
 
+let writeQueue = Promise.resolve();
+let pendingWrites = 0;
+
+function setSyncAlert(msg) {
+  const b = document.getElementById("syncAlertBanner");
+  const t = document.getElementById("syncAlertText");
+  if (!b || !t) return;
+  if (msg) {
+    t.textContent = msg;
+    b.style.display = "flex";
+  } else {
+    b.style.display = "none";
+  }
+}
+
 async function postToSheet(payload, msg) {
   if (!state.apiUrl) {
     if (msg) showToast(msg + " (preview)");
-    return;
+    return false;
   }
-  try {
-    await fetch(state.apiUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) });
-    if (msg) showToast(msg);
-  } catch (e) {
-    showToast("Could not write to Sheet", "err");
-  }
+  pendingWrites++;
+  const task = writeQueue.then(async () => {
+    try {
+      const res = await fetch(state.apiUrl, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const raw = await res.text();
+      let json = null;
+      try { json = JSON.parse(raw); } catch (parseErr) {}
+
+      if (json && json.ok === true && Number(json.apiVersion || 0) >= 3) {
+        if (json.data && Array.isArray(json.data.daily) && pendingWrites <= 1) {
+          state.data = json.data;
+          state.syncedAt = json.data.syncedAt || new Date().toISOString();
+          saveLocal();
+          renderAll();
+        }
+        setConnUI(true, "Live Sheet · v3");
+        if (json.data && json.data.metaStatus && json.data.metaStatus.ok === false) {
+          setSyncAlert(json.data.metaStatus.message || "Meta API returned an error");
+        } else {
+          setSyncAlert("");
+        }
+        if (msg) showToast(msg + " ✓");
+        return true;
+      }
+
+      if (!json || Number(json.apiVersion || 0) < 3) {
+        setConnUI(false, "Update Code.gs!");
+        setSyncAlert("Your Google Apps Script is still on the old version — edits & Pull Meta cannot save until you paste Code.gs v3 and click Deploy → Manage deployments → Edit → New version.");
+        showToast("NOT saved — update Code.gs to v3 & redeploy", "err");
+        await syncFromSheet(false, false, true);
+        return false;
+      }
+
+      showToast("Save failed: " + (json.error || "Unknown Sheet error"), "err");
+      await syncFromSheet(false, false, true);
+      return false;
+    } catch (e) {
+      showToast("Sheet write failed — check connection & Code.gs access (Anyone)", "err");
+      await syncFromSheet(false, false, true);
+      return false;
+    } finally {
+      pendingWrites = Math.max(0, pendingWrites - 1);
+    }
+  });
+  writeQueue = task.catch(() => {});
+  return task;
 }
 
 const meetingTimers = {};
@@ -1106,16 +1224,17 @@ function syncMeetingsDebounced(dayObj) {
 // NAVIGATION & DATE FILTERING
 // ============================================================================
 const VIEW_META = {
-  overview: { title: "Overview",       action: "Log Day" },
-  daily:    { title: "Daily Log",      action: "Add Day" },
-  leads:    { title: "Leads",          action: "Add Lead" },
-  clients:  { title: "Active Clients", action: "Add Client" },
-  payments: { title: "Payments",       action: "Record Payment" }
+  overview:  { title: "Overview",       action: "Log Day" },
+  daily:     { title: "Daily Log",      action: "Add Day" },
+  leads:     { title: "Leads",          action: "Add Lead" },
+  followups: { title: "Follow-Ups",     action: "Add Lead" },
+  clients:   { title: "Active Clients", action: "Add Client" },
+  payments:  { title: "Payments",       action: "Record Payment" }
 };
 
 function setView(v) {
   state.view = v;
-  ["overview", "daily", "leads", "clients", "payments"].forEach(id => {
+  ["overview", "daily", "leads", "followups", "clients", "payments"].forEach(id => {
     const el = document.getElementById("view-" + id);
     if (!el) return;
     if (id === v) {
@@ -1134,7 +1253,7 @@ function setView(v) {
 }
 
 function triggerPrimaryAction() {
-  if (state.view === "leads") openLeadDrawer(null);
+  if (state.view === "leads" || state.view === "followups") openLeadDrawer(null);
   else if (state.view === "clients" || state.view === "payments") openClientDrawer(null);
   else openDayDrawer(state.inspectDay || isoDay(0));
 }
@@ -1179,7 +1298,7 @@ function inRange(dt) {
 }
 
 function getFiltered() {
-  const daily   = (state.data.daily || []).filter(r => inRange(r.date)).sort((a, b) => a.date.localeCompare(b.date));
+  const daily   = (state.data.daily || []).filter(r => isIsoDate(r.date) && inRange(r.date)).sort((a, b) => a.date.localeCompare(b.date));
   const leads   = (state.data.leads || []).filter(r => inRange(r.date));
   const clients = (state.data.clients || []).filter(r => inRange(r.date));
   return { daily, leads, clients };
@@ -1290,7 +1409,7 @@ function renderOverview(daily, leads, clients) {
   if (dEl) dEl.textContent = `${datePretty} · Turbo Leads CRM acquisition & close pulse`;
 
   const weekCut = isoDay(-6);
-  const wkClosed = (state.data.daily || []).filter(d => d.date >= weekCut).reduce((s, d) => s + Number(d.closed || 0), 0);
+  const wkClosed = (state.data.daily || []).filter(d => isIsoDate(d.date) && d.date >= weekCut).reduce((s, d) => s + Number(d.closed || 0), 0);
   const cap = 5;
   const capFrac = Math.min(wkClosed / cap, 1);
   const circ = 2 * Math.PI * 10;
@@ -1966,7 +2085,13 @@ function inlineUpdateLead(idx, field, val) {
   const oldN = l.name, oldP = l.phone;
   l[field] = val;
   saveLocal(); renderAll();
-  postToSheet({ action: "update_lead", matchName: oldN, matchPhone: oldP, ...l }, `Updated ${l.name}`);
+  postToSheet({
+    action: "update_lead",
+    row: l.row,
+    matchName: oldN,
+    matchPhone: oldP,
+    fields: { [field]: val }
+  }, `Updated ${l.name}`);
 }
 
 function cycleLeadShowed(idx) {
@@ -1979,6 +2104,7 @@ function renderLeadsView() {
   const inR = getFiltered().leads;
   const q = (document.getElementById("leadSearch")?.value || "").toLowerCase();
   const srcF = document.getElementById("leadSourceFilter")?.value || "";
+  const today = isoDay(0);
 
   document.getElementById("leadFilterTabs").innerHTML = LEAD_BUCKETS.map(b => {
     const cnt = inR.filter(l => b.match(l.status)).length;
@@ -1995,13 +2121,14 @@ function renderLeadsView() {
     .reverse();
 
   document.getElementById("leadsTableWrap").innerHTML = `
-    <table class="tbl">
+    <table class="tbl tbl-compact">
       <thead>
         <tr>
           <th>Lead</th>
           <th>Ad Creative</th>
           <th>Stage</th>
           <th>Showed</th>
+          <th>Next Follow-Up</th>
           <th style="text-align:right;">Value</th>
           <th>Zoom / Notes</th>
           <th style="text-align:right;">Actions</th>
@@ -2011,6 +2138,9 @@ function renderLeadsView() {
         ${rows.length ? rows.map(({ l, idx }) => {
           const showCls = l.showed === "Yes" ? "tint-ok" : l.showed === "No-Show" ? "tint-err" : "tint-mute";
           const wa = waLink(l.phone);
+          const fu = isIsoDate(l.followUp) ? l.followUp : "";
+          const isClosed = l.status === "Closed Won" || l.status === "Lost";
+          const fuCls = (!isClosed && fu) ? (fu < today ? "due-over" : fu === today ? "due-today" : "") : "";
           return `
             <tr>
               <td onclick="openLeadDrawer(${idx})" style="cursor:pointer; white-space:nowrap;">
@@ -2034,8 +2164,11 @@ function renderLeadsView() {
               <td style="white-space:nowrap;">
                 <button onclick="cycleLeadShowed(${idx})" class="pill-btn ${showCls}" title="Click to toggle">${esc(l.showed || "Pending")}</button>
               </td>
+              <td style="white-space:nowrap;">
+                <input type="date" value="${esc(fu)}" onchange="inlineUpdateLead(${idx},'followUp',this.value)" class="inline-date mono ${fuCls}" title="Syncs straight to Next Follow-Up (Column I) in Google Sheets" />
+              </td>
               <td class="mono" style="text-align:right; font-weight:550;">${fmtINR(l.value)}</td>
-              <td onclick="openLeadDrawer(${idx})" style="color:var(--muted-foreground); max-width:230px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;">${l.zoomTime ? esc(l.zoomTime) + " · " : ""}${esc(l.notes || "—")}</td>
+              <td onclick="openLeadDrawer(${idx})" style="color:var(--muted-foreground); max-width:140px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;" title="${esc((l.zoomTime ? l.zoomTime + ' · ' : '') + (l.notes || ''))}">${l.zoomTime ? esc(l.zoomTime) + " · " : ""}${esc(l.notes || "—")}</td>
               <td style="text-align:right; white-space:nowrap;">
                 <div style="display:inline-flex; align-items:center; gap:6px;">
                   ${wa ? `<a href="${wa}" target="_blank" rel="noopener" class="pill-btn tint-ok" style="text-decoration:none; border-radius:8px; padding:5px 10px;">WA</a>` : ""}
@@ -2043,9 +2176,255 @@ function renderLeadsView() {
                 </div>
               </td>
             </tr>`;
-        }).join("") : `<tr><td colspan="7" style="padding:44px; text-align:center; color:var(--muted-foreground);">No leads in this view. Click <b>+ Add Lead</b> to add one.</td></tr>`}
+        }).join("") : `<tr><td colspan="8" style="padding:44px; text-align:center; color:var(--muted-foreground);">No leads in this view. Click <b>+ Add Lead</b> to add one.</td></tr>`}
       </tbody>
     </table>`;
+}
+
+// ============================================================================
+// FOLLOW-UPS QUEUE VIEW (OVERDUE / DUE TODAY / UPCOMING / UNSCHEDULED)
+// ============================================================================
+const FOLLOWUP_TABS = [
+  { id: "scheduled",   label: "All Scheduled" },
+  { id: "overdue",     label: "Overdue" },
+  { id: "today",       label: "Due Today" },
+  { id: "upcoming",    label: "Upcoming" },
+  { id: "unscheduled", label: "No Date Set" }
+];
+
+function setFollowupFilter(id) { state.followupFilter = id; renderFollowupsView(); }
+
+function addDaysIso(baseIso, days) {
+  const parts = String(baseIso || isoDay(0)).split("-").map(Number);
+  const d = new Date(parts[0], (parts[1] || 1) - 1, (parts[2] || 1) + Number(days || 0));
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function diffDaysIso(aIso, bIso) {
+  const pa = String(aIso).split("-").map(Number);
+  const pb = String(bIso).split("-").map(Number);
+  const da = Date.UTC(pa[0], pa[1] - 1, pa[2]);
+  const db = Date.UTC(pb[0], pb[1] - 1, pb[2]);
+  return Math.round((da - db) / 86400000);
+}
+
+function getFollowupBuckets() {
+  const today = isoDay(0);
+  const overdue = [], dueToday = [], upcoming = [], unscheduled = [];
+  (state.data.leads || []).forEach((l, idx) => {
+    if (!l || !l.name) return;
+    if (l.status === "Closed Won" || l.status === "Lost") return;
+    const fu = isIsoDate(l.followUp) ? l.followUp : "";
+    if (!fu) {
+      unscheduled.push({ l, idx, fu: "" });
+    } else if (fu < today) {
+      overdue.push({ l, idx, fu });
+    } else if (fu === today) {
+      dueToday.push({ l, idx, fu });
+    } else {
+      upcoming.push({ l, idx, fu });
+    }
+  });
+  overdue.sort((a, b) => a.fu.localeCompare(b.fu));
+  dueToday.sort((a, b) => String(a.l.name).localeCompare(String(b.l.name)));
+  upcoming.sort((a, b) => a.fu.localeCompare(b.fu));
+  unscheduled.reverse();
+  return { overdue, dueToday, upcoming, unscheduled };
+}
+
+function quickScheduleFollowup(idx, isoTarget, label) {
+  const l = state.data.leads[idx];
+  if (!l) return;
+  const oldN = l.name, oldP = l.phone;
+  l.followUp = isoTarget;
+  saveLocal(); renderAll();
+  postToSheet({
+    action: "update_lead",
+    row: l.row,
+    matchName: oldN,
+    matchPhone: oldP,
+    fields: { followUp: isoTarget }
+  }, label ? `${l.name}: ${label}` : `Follow-up set for ${l.name}`);
+}
+
+function quickRescheduleFollowup(idx, daysOffset) {
+  const l = state.data.leads[idx];
+  if (!l) return;
+  const today = isoDay(0);
+  const base = (isIsoDate(l.followUp) && l.followUp >= today) ? l.followUp : today;
+  const nextIso = addDaysIso(base, daysOffset);
+  quickScheduleFollowup(idx, nextIso, `moved to ${fmtShortDate(nextIso)}`);
+}
+
+function clearFollowup(idx) {
+  quickScheduleFollowup(idx, "", "follow-up cleared");
+}
+
+function renderFollowupGroup(title, dotColor, items, isUnscheduled) {
+  if (!items.length) return "";
+  const today = isoDay(0);
+  return `
+    <div style="border-top:1px solid var(--border);">
+      <div style="padding:11px 22px; background:var(--background); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <div style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:650; letter-spacing:0.01em;">
+          <span style="width:7px; height:7px; border-radius:99px; background:${dotColor};"></span>
+          <span>${title}</span>
+          <span class="mono" style="color:var(--muted-foreground); font-weight:500;">${items.length}</span>
+        </div>
+        <span style="font-size:11px; color:var(--muted-foreground);">${isUnscheduled ? "Pick a date to add to your follow-up queue" : "Changes sync immediately to Google Sheets"}</span>
+      </div>
+      <div style="width:100%; overflow-x:auto;">
+        <table class="tbl tbl-compact">
+          <thead>
+            <tr>
+              <th>Lead</th>
+              <th>Due</th>
+              <th>Stage</th>
+              <th>Next Follow-Up</th>
+              <th>Quick</th>
+              <th>Notes / Zoom</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${items.map(({ l, idx, fu }) => {
+              const wa = waLink(l.phone);
+              let dueBadge = `<span class="pill-btn tint-mute" style="cursor:default; padding:3px 9px;">No date</span>`;
+              let dateCls = "";
+              if (fu) {
+                const diff = diffDaysIso(fu, today);
+                if (diff < 0) {
+                  dueBadge = `<span class="pill-btn tint-err mono" style="cursor:default; padding:3px 9px;">${Math.abs(diff)}d overdue</span>`;
+                  dateCls = "due-over";
+                } else if (diff === 0) {
+                  dueBadge = `<span class="pill-btn tint-warn mono" style="cursor:default; padding:3px 9px;">Due today</span>`;
+                  dateCls = "due-today";
+                } else if (diff === 1) {
+                  dueBadge = `<span class="pill-btn tint-ok mono" style="cursor:default; padding:3px 9px;">Tomorrow</span>`;
+                } else {
+                  dueBadge = `<span class="pill-btn tint-mute mono" style="cursor:default; padding:3px 9px;">In ${diff}d</span>`;
+                }
+              }
+              return `
+                <tr>
+                  <td onclick="openLeadDrawer(${idx})" style="cursor:pointer; white-space:nowrap;">
+                    <div style="display:flex; align-items:center; gap:9px;">
+                      ${avatarHtml(l.name)}
+                      <div>
+                        <div style="font-weight:600;">${esc(l.name)}</div>
+                        <div class="mono" style="color:var(--muted-foreground); margin-top:2px; font-size:11px;">${esc(l.phone || "—")}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td style="white-space:nowrap;">${dueBadge}</td>
+                  <td style="white-space:nowrap;">
+                    <select onchange="inlineUpdateLead(${idx},'status',this.value)" class="inline-sel">
+                      ${STAGES.map(st => `<option value="${st}" ${l.status === st ? 'selected' : ''}>${st}</option>`).join("")}
+                    </select>
+                  </td>
+                  <td style="white-space:nowrap;">
+                    <input type="date" value="${esc(fu)}" onchange="inlineUpdateLead(${idx},'followUp',this.value)" class="inline-date mono ${dateCls}" />
+                  </td>
+                  <td style="white-space:nowrap;">
+                    <div style="display:inline-flex; align-items:center; gap:4px;">
+                      ${isUnscheduled
+                        ? `<button onclick="quickScheduleFollowup(${idx}, '${today}', 'scheduled for today')" class="fu-chip">Today</button>
+                           <button onclick="quickScheduleFollowup(${idx}, '${addDaysIso(today, 1)}', 'scheduled for tomorrow')" class="fu-chip">Tmrw</button>
+                           <button onclick="quickScheduleFollowup(${idx}, '${addDaysIso(today, 3)}', 'scheduled in 3 days')" class="fu-chip">+3d</button>`
+                        : `<button onclick="quickRescheduleFollowup(${idx}, 1)" class="fu-chip" title="Push +1 day">+1d</button>
+                           <button onclick="quickRescheduleFollowup(${idx}, 3)" class="fu-chip" title="Push +3 days">+3d</button>
+                           <button onclick="clearFollowup(${idx})" class="fu-chip done" title="Mark follow-up done (clears date)">✓ Done</button>`
+                      }
+                    </div>
+                  </td>
+                  <td onclick="openLeadDrawer(${idx})" style="color:var(--muted-foreground); max-width:145px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;" title="${esc((l.zoomTime ? l.zoomTime + ' · ' : '') + (l.notes || ''))}">${l.zoomTime ? esc(l.zoomTime) + " · " : ""}${esc(l.notes || "—")}</td>
+                  <td style="text-align:right; white-space:nowrap;">
+                    <div style="display:inline-flex; align-items:center; gap:6px;">
+                      ${wa ? `<a href="${wa}" target="_blank" rel="noopener" class="pill-btn tint-ok" style="text-decoration:none; border-radius:8px; padding:5px 10px;">WA</a>` : ""}
+                      <button onclick="openLeadDrawer(${idx})" class="btn-ghost" style="height:28px;">Edit</button>
+                    </div>
+                  </td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function renderFollowupsView() {
+  const { overdue, dueToday, upcoming, unscheduled } = getFollowupBuckets();
+  const q = (document.getElementById("followupSearch")?.value || "").toLowerCase();
+  const matchQ = ({ l }) => !q || `${l.name} ${l.phone} ${l.source} ${l.notes} ${l.status} ${l.followUp}`.toLowerCase().includes(q);
+
+  const fOver = overdue.filter(matchQ);
+  const fToday = dueToday.filter(matchQ);
+  const fUp = upcoming.filter(matchQ);
+  const fUn = unscheduled.filter(matchQ);
+  const totalScheduled = overdue.length + dueToday.length + upcoming.length;
+
+  document.getElementById("followupsSummary").innerHTML = `
+    <div class="kpi-cell" onclick="setFollowupFilter('overdue')" style="cursor:pointer;">
+      <div style="font-size:12px; color:var(--muted-foreground);">Overdue</div>
+      <div class="tnum" style="font-size:26px; font-weight:700; letter-spacing:-0.03em; color:${overdue.length ? 'var(--error)' : 'var(--foreground)'}; margin:8px 0 4px;">${fmtInt(overdue.length)}</div>
+      <div style="font-size:12px; color:var(--muted-foreground);">${overdue.length ? "Follow up immediately" : "All caught up"}</div>
+    </div>
+    <div class="kpi-cell" onclick="setFollowupFilter('today')" style="cursor:pointer;">
+      <div style="font-size:12px; color:var(--muted-foreground);">Due Today</div>
+      <div class="tnum" style="font-size:26px; font-weight:700; letter-spacing:-0.03em; color:${dueToday.length ? 'var(--warning)' : 'var(--foreground)'}; margin:8px 0 4px;">${fmtInt(dueToday.length)}</div>
+      <div style="font-size:12px; color:var(--muted-foreground);">Scheduled for ${fmtShortDate(isoDay(0))}</div>
+    </div>
+    <div class="kpi-cell" onclick="setFollowupFilter('upcoming')" style="cursor:pointer;">
+      <div style="font-size:12px; color:var(--muted-foreground);">Upcoming</div>
+      <div class="tnum" style="font-size:26px; font-weight:700; letter-spacing:-0.03em; margin:8px 0 4px;">${fmtInt(upcoming.length)}</div>
+      <div style="font-size:12px; color:var(--muted-foreground);">${upcoming.length ? "Next: " + fmtShortDate(upcoming[0].fu) : "No future dates yet"}</div>
+    </div>
+    <div class="kpi-cell" onclick="setFollowupFilter('unscheduled')" style="cursor:pointer;">
+      <div style="font-size:12px; color:var(--muted-foreground);">Active · No Date</div>
+      <div class="tnum" style="font-size:26px; font-weight:700; letter-spacing:-0.03em; margin:8px 0 4px;">${fmtInt(unscheduled.length)}</div>
+      <div style="font-size:12px; color:var(--muted-foreground);">Open leads needing a follow-up</div>
+    </div>
+  `;
+
+  const tabCounts = {
+    scheduled: totalScheduled,
+    overdue: overdue.length,
+    today: dueToday.length,
+    upcoming: upcoming.length,
+    unscheduled: unscheduled.length
+  };
+  document.getElementById("followupFilterTabs").innerHTML = FOLLOWUP_TABS.map(t => `
+    <button onclick="setFollowupFilter('${t.id}')" class="utab ${state.followupFilter === t.id ? 'active' : ''}">
+      ${t.label}
+      <span class="mono" style="font-size:12px; color:${t.id === 'overdue' && tabCounts.overdue ? 'var(--error)' : t.id === 'today' && tabCounts.today ? 'var(--warning)' : 'var(--muted-foreground)'};">${tabCounts[t.id]}</span>
+    </button>
+  `).join("");
+
+  let html = "";
+  if (state.followupFilter === "scheduled") {
+    html += renderFollowupGroup("Overdue", "var(--error)", fOver, false);
+    html += renderFollowupGroup("Due Today", "var(--warning)", fToday, false);
+    html += renderFollowupGroup("Upcoming", "var(--success)", fUp, false);
+    if (fUn.length) {
+      html += renderFollowupGroup("Active Leads Without a Follow-Up Date", "var(--muted-foreground)", fUn, true);
+    }
+  } else if (state.followupFilter === "overdue") {
+    html = renderFollowupGroup("Overdue", "var(--error)", fOver, false);
+  } else if (state.followupFilter === "today") {
+    html = renderFollowupGroup("Due Today", "var(--warning)", fToday, false);
+  } else if (state.followupFilter === "upcoming") {
+    html = renderFollowupGroup("Upcoming", "var(--success)", fUp, false);
+  } else if (state.followupFilter === "unscheduled") {
+    html = renderFollowupGroup("Active Leads Without a Follow-Up Date", "var(--muted-foreground)", fUn, true);
+  }
+
+  document.getElementById("followupsContainer").innerHTML = html || `
+    <div style="padding:52px 24px; text-align:center; color:var(--muted-foreground); font-size:13px;">
+      ${state.followupFilter === "overdue" ? "Zero overdue follow-ups — you're completely caught up." :
+        state.followupFilter === "today" ? "Nothing due today." :
+        state.followupFilter === "upcoming" ? "No upcoming follow-ups scheduled yet. Pick a date on any lead to schedule." :
+        "No active leads in this view."}
+    </div>`;
 }
 
 // ============================================================================
@@ -2058,7 +2437,13 @@ function cycleClientReview(idx) {
   const cur = REVIEW_SHEET_VALS.indexOf(c.review);
   c.review = REVIEW_SHEET_VALS[(cur + 1) % REVIEW_SHEET_VALS.length];
   saveLocal(); renderAll();
-  postToSheet({ action: "update_client", matchName: oldN, ...c }, `${c.name}: ${reviewLabel(c.review)}`);
+  postToSheet({
+    action: "update_client",
+    row: c.row,
+    matchName: oldN,
+    payId: c.payId || "",
+    fields: { review: c.review }
+  }, `${c.name}: ${reviewLabel(c.review)}`);
 }
 
 function renderClientsView() {
@@ -2363,7 +2748,7 @@ function openLeadDrawer(idx) {
       <label style="display:flex; flex-direction:column; gap:5px; color:var(--muted-foreground);">WhatsApp / Phone<input id="lPhone" type="text" value="${esc(l.phone)}" class="inp mono" /></label>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
         <label style="display:flex; flex-direction:column; gap:5px; color:var(--muted-foreground);">Ad Creative<select id="lSource" class="sel">${CREATIVES.map(c => `<option ${l.source === c ? 'selected' : ''}>${c}</option>`).join("")}</select></label>
-        <label style="display:flex; flex-direction:column; gap:5px; color:var(--muted-foreground);">GHL Status<select id="lGhl" class="sel">${GHL_OPTS.map(g => `<option ${l.ghl === g ? 'selected' : ''}>${g}</option>`).join("")}</select></label>
+        <label style="display:flex; flex-direction:column; gap:5px; color:var(--muted-foreground);">GHL Status<select id="lGhl" class="sel">${GHL_OPTS.map(g => `<option ${(l.ghl === g || String(l.ghl || "").replace("-", "–") === g) ? 'selected' : ''}>${g}</option>`).join("")}</select></label>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
         <label style="display:flex; flex-direction:column; gap:5px; color:var(--muted-foreground);">Pipeline Stage<select id="lStatus" class="sel">${STAGES.map(s => `<option ${l.status === s ? 'selected' : ''}>${s}</option>`).join("")}</select></label>
@@ -2416,7 +2801,7 @@ function convertLeadToClient(leadIdx) {
   l.status = "Closed Won";
   l.showed = "Yes";
   saveLocal();
-  postToSheet({ action: "update_lead", matchName: l.name, matchPhone: l.phone, ...l });
+  postToSheet({ action: "update_lead", row: l.row, matchName: l.name, matchPhone: l.phone, fields: { status: "Closed Won", showed: "Yes" } }, `Closed ${l.name}`);
   openClientDrawer(null, { name: l.name, phone: l.phone, amount: l.value || state.data.basePrice || 15000, notes: `From ${l.source}` });
 }
 
@@ -2527,16 +2912,43 @@ function openModal(id) {
 }
 function closeModal(id) { const el = document.getElementById(id); if (el) el.style.display = "none"; }
 
-function setConnUI(live, msg) {
+let autoSyncTimer = null;
+
+function setConnUI(live, msg, metaStatus) {
   state.isLive = live;
-  document.getElementById("connText").textContent = msg;
-  const col = live ? "var(--success)" : "var(--warning)";
-  document.getElementById("connDot").style.background = col;
+  const ct = document.getElementById("connText");
+  if (ct) ct.textContent = msg;
+  const isErr = !live && (String(msg).includes("Failed") || String(msg).includes("Update") || String(msg).includes("Invalid"));
+  const col = live ? "var(--success)" : isErr ? "var(--error)" : "var(--warning)";
+  const cd = document.getElementById("connDot");
+  if (cd) cd.style.background = col;
   const mob = document.getElementById("connDotMob");
   if (mob) mob.style.background = col;
-  document.getElementById("lastSyncText").textContent = live && state.syncedAt
-    ? "Synced " + new Date(state.syncedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    : "Sheet not linked yet";
+  const ls = document.getElementById("lastSyncText");
+  if (ls) {
+    ls.textContent = live && state.syncedAt
+      ? "Sheet synced " + new Date(state.syncedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      : (state.apiUrl ? "Not verified yet" : "Sheet not linked yet");
+  }
+  const ms = document.getElementById("metaSyncText");
+  if (ms) {
+    if (live && metaStatus && (metaStatus.syncedAt || metaStatus.message)) {
+      ms.style.display = "block";
+      if (metaStatus.ok === false) {
+        ms.style.color = "var(--error)";
+        ms.textContent = metaStatus.message || "Meta sync error";
+      } else {
+        ms.style.color = "var(--muted-foreground)";
+        const tStr = metaStatus.syncedAt
+          ? new Date(metaStatus.syncedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          : "";
+        ms.textContent = tStr ? ("Meta live · " + tStr) : (metaStatus.message || "Meta ready");
+      }
+      ms.title = metaStatus.message || "";
+    } else {
+      ms.style.display = "none";
+    }
+  }
 }
 
 async function saveApiUrl() {
@@ -2544,7 +2956,7 @@ async function saveApiUrl() {
   state.apiUrl = url;
   safeSet(LS_API, url);
   closeModal("connectModal");
-  if (url) await syncFromSheet(false);
+  if (url) await syncFromSheet(true, true, false);
 }
 
 function loadDemoMode() {
@@ -2553,36 +2965,69 @@ function loadDemoMode() {
   state.data = getSampleData();
   saveLocal();
   setConnUI(false, "Sample Mode");
+  setSyncAlert("");
   closeModal("connectModal");
   renderAll();
   showToast("Loaded sample data");
 }
 
-async function syncFromSheet(pullMeta = false) {
-  if (!state.apiUrl) { openModal("connectModal"); return; }
+async function syncFromSheet(pullMeta = false, forceMeta = false, silent = false) {
+  if (!state.apiUrl) { if (!silent) openModal("connectModal"); return; }
   const b1 = document.getElementById("syncBtnSide");
   const b2 = document.getElementById("metaSyncBtnSide");
-  if (b1) b1.textContent = pullMeta ? "Refresh" : "Syncing...";
-  if (b2) b2.textContent = pullMeta ? "Pulling..." : "Pull Meta";
+  if (!silent) {
+    if (b1) b1.textContent = pullMeta ? "Refresh" : "Syncing...";
+    if (b2) b2.textContent = pullMeta ? "Pulling..." : "Pull Meta";
+  }
   try {
-    const url = pullMeta ? (state.apiUrl + (state.apiUrl.includes("?") ? "&" : "?") + "sync=meta") : state.apiUrl;
-    const res = await fetch(url);
+    const sep = state.apiUrl.includes("?") ? "&" : "?";
+    const params = [];
+    if (pullMeta) params.push("sync=meta");
+    if (pullMeta && forceMeta) params.push("force=1");
+    params.push("_t=" + Date.now());
+    const url = state.apiUrl + sep + params.join("&");
+
+    const res = await fetch(url, { redirect: "follow", cache: "no-store" });
     const json = await res.json();
+
     if (json && Array.isArray(json.daily)) {
       state.data = json;
       state.syncedAt = json.syncedAt || new Date().toISOString();
       saveLocal();
-      setConnUI(true, "Live Sheet");
+
+      const ver = Number(json.apiVersion || 0);
+      if (ver < 3) {
+        setConnUI(false, "Update Code.gs!");
+        setSyncAlert("Your Google Apps Script is still on an older version (v" + (ver || 1) + ") — Pull Meta & inline Lead/Client edits will NOT save until you paste Code.gs v3 and deploy a New version.");
+        renderAll();
+        if (!silent) showToast("Outdated Code.gs (v" + (ver || 1) + ") — update & deploy New version", "err");
+        return;
+      }
+
+      const mStatus = json.metaSync || json.metaStatus || null;
+      setConnUI(true, "Live Sheet · v3", mStatus);
+
+      if (mStatus && mStatus.ok === false) {
+        setSyncAlert(mStatus.message || "Meta API pull failed — check token / Ad Account ID in Code.gs");
+      } else {
+        setSyncAlert("");
+      }
+
       renderAll();
-      if (pullMeta && json.metaSync) showToast(json.metaSync.message || "Meta synced", json.metaSync.ok ? "ok" : "warn");
-      else showToast("Synced live Google Sheet");
+      if (!silent) {
+        if (pullMeta && json.metaSync) {
+          showToast(json.metaSync.message || "Meta synced", json.metaSync.ok ? "ok" : "err");
+        } else {
+          showToast("Synced live Google Sheet ✓");
+        }
+      }
     } else {
       setConnUI(false, "Invalid Script");
-      showToast("Check Apps Script URL", "err");
+      if (!silent) showToast("Check Apps Script URL", "err");
     }
   } catch (e) {
     setConnUI(false, "Sync Failed");
-    showToast("Sync failed — ensure access is Anyone", "err");
+    if (!silent) showToast("Sync failed — ensure Web App access is Anyone", "err");
   } finally {
     if (b1) b1.textContent = "Refresh";
     if (b2) b2.textContent = "Pull Meta";
@@ -2604,16 +3049,31 @@ function renderAll() {
     tag.style.display = "none";
   }
 
+  const fuBuckets = getFollowupBuckets();
+  const fuDueNow = fuBuckets.overdue.length + fuBuckets.dueToday.length;
+  const fuScheduled = fuDueNow + fuBuckets.upcoming.length;
+  const fuBadge = document.getElementById("navBadgeFollowups");
+  if (fuBadge) {
+    fuBadge.textContent = fuDueNow > 0 ? fuDueNow : fuScheduled;
+    fuBadge.style.color = fuBuckets.overdue.length > 0
+      ? "var(--error)"
+      : fuBuckets.dueToday.length > 0
+        ? "var(--warning)"
+        : "var(--muted-foreground)";
+    fuBadge.style.fontWeight = fuDueNow > 0 ? "700" : "500";
+  }
+
   document.getElementById("navBadgeDaily").textContent    = daily.length;
   document.getElementById("navBadgeLeads").textContent    = leads.length;
   document.getElementById("navBadgeClients").textContent  = clients.length;
   document.getElementById("navBadgePayments").textContent = clients.length;
 
-  if (state.view === "overview") renderOverview(daily, leads, clients);
-  if (state.view === "daily")    { renderCheckinStrip(); renderDailyTable(); }
-  if (state.view === "leads")    renderLeadsView();
-  if (state.view === "clients")  renderClientsView();
-  if (state.view === "payments") renderPaymentsView();
+  if (state.view === "overview")  renderOverview(daily, leads, clients);
+  if (state.view === "daily")     { renderCheckinStrip(); renderDailyTable(); }
+  if (state.view === "leads")     renderLeadsView();
+  if (state.view === "followups") renderFollowupsView();
+  if (state.view === "clients")   renderClientsView();
+  if (state.view === "payments")  renderPaymentsView();
 }
 
 document.addEventListener("keydown", e => {
@@ -2684,13 +3144,28 @@ function isUnlocked() {
   } catch (e) { return memStore[LS_AUTH] === AUTH_HASH; }
 }
 
+function startAutoSyncLoop() {
+  if (autoSyncTimer) clearInterval(autoSyncTimer);
+  autoSyncTimer = setInterval(() => {
+    if (state.apiUrl && isUnlocked() && document.visibilityState === "visible" && pendingWrites === 0) {
+      syncFromSheet(true, false, true);
+    }
+  }, 180000);
+}
+
 function revealApp() {
   const gate = document.getElementById("authGate");
   const shell = document.getElementById("appShell");
   if (gate) gate.style.display = "none";
   if (shell) { shell.style.display = "flex"; shell.classList.add("view-enter"); }
   renderNav();
-  if (state.apiUrl) syncFromSheet(false); else renderAll();
+  if (state.apiUrl) {
+    renderAll();
+    syncFromSheet(true, false, false);
+    startAutoSyncLoop();
+  } else {
+    renderAll();
+  }
 }
 
 function handleFounderLogin(e) {
@@ -2724,6 +3199,7 @@ function togglePwVis() {
 }
 
 function lockFounderApp() {
+  if (autoSyncTimer) { clearInterval(autoSyncTimer); autoSyncTimer = null; }
   delete memStore[LS_AUTH];
   try { window.localStorage.removeItem(LS_AUTH); window.sessionStorage.removeItem(LS_AUTH); } catch (e) {}
   const gate = document.getElementById("authGate");
