@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>Turbo Leads CRM — Lifetime Sub-Account Proposal</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect x='2' y='2' width='60' height='60' rx='15' fill='%2312141A' stroke='%23DAC7AA' stroke-opacity='0.4' stroke-width='2'/%3E%3Cpath d='M12.5 16H42.5L37.5 24H28.5V36.5L21 49V24H8L12.5 16Z' fill='%23F4F1EA'/%3E%3Cpath d='M28.5 24L32.5 31L21 49L28.5 36.5V24Z' fill='%23C8B292'/%3E%3Cpath d='M47.5 16V41H56L51 49H26.5L47.5 16Z' fill='%23F4F1EA'/%3E%3Cpath d='M47.5 16V33.5L39.5 41H26.5L47.5 16Z' fill='%23C8B292' opacity='0.65'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0b0c0f;
+      --bg-mid: #101217;
+      --bg-card: #161920;
+      --bg-card-top: #1d2029;
+      --border-subtle: rgba(244, 240, 232, 0.08);
+      --border-medium: rgba(244, 240, 232, 0.15);
+      --border-titanium: rgba(218, 199, 170, 0.34);
+      --specular-edge: rgba(255, 250, 242, 0.14);
+      --ink-primary: #f4f1ea;
+      --ink-secondary: #a5a39c;
+      --ink-muted: #72706b;
+      --titanium: #dac7aa;
+      --titanium-bright: #eadbc4;
+      --titanium-wash: rgba(218, 199, 170, 0.11);
+      --pearl: #f4f1ea;
+      --pearl-hover: #ffffff;
+      --pearl-ink: #0b0c0f;
+      --emerald: #57d682;
+      --emerald-wash: rgba(87, 214, 130, 0.13);
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+      --font-serif: "Instrument Serif", Georgia, serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      background: var(--bg-deep);
+      color: var(--ink-primary);
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-deep);
+      color: var(--ink-primary);
+      line-height: 1.58;
+      padding: 0 0 64px;
+    }
+
+    /* ================= FOUNDER LINK BUILDER BAR (ONLY IN EDIT MODE) ================= */
+    .founder-bar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(16, 18, 23, 0.95);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-titanium);
+      padding: 12px 20px;
+    }
+    .founder-bar.is-open { display: block; }
+    .founder-bar__inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .founder-bar__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .founder-bar__title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--titanium);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .founder-bar__dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: var(--emerald);
+      display: inline-block;
+    }
+    .founder-bar__grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.1fr 0.72fr 1.85fr;
+      gap: 8px;
+    }
+    .f-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .f-field label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+    .f-input {
+      background: var(--bg-deep);
+      border: 1px solid var(--border-medium);
+      border-radius: 9px;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      padding: 7px 10px;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.2s ease;
+    }
+    .f-input:focus { border-color: var(--titanium); }
+    .f-input--mono { font-family: var(--font-mono); font-size: 11.5px; }
+    .f-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .f-btn {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 7px 14px;
+      border: 1px solid var(--border-medium);
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: opacity 0.18s ease, transform 0.15s ease;
+    }
+    .f-btn:hover { opacity: 0.9; }
+    .f-btn:active { transform: scale(0.98); }
+    .f-btn--pri {
+      background: var(--pearl);
+      color: var(--pearl-ink);
+      border-color: transparent;
+    }
+    .f-btn--em {
+      background: var(--emerald-wash);
+      color: var(--emerald);
+      border-color: rgba(87, 214, 130, 0.35);
+    }
+    .share-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(11, 12, 15, 0.72);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      overflow: hidden;
+    }
+    .share-strip__url {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--titanium-bright);
+    }
+
+    /* ================= PROPOSAL DOCUMENT ================= */
+    .doc {
+      max-width: 880px;
+      margin: 34px auto 0;
+      padding: 0 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, var(--bg-card-top) 0%, var(--bg-card) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 28px 30px;
+      box-shadow: inset 0 1px 0 var(--specular-edge), 0 18px 44px rgba(0, 0, 0, 0.38);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .panel--titanium {
+      background: linear-gradient(180deg, #222631 0%, #151820 100%);
+      border: 1px solid var(--border-titanium);
+      box-shadow: inset 0 1px 0 rgba(234, 219, 196, 0.22), 0 24px 56px rgba(0, 0, 0, 0.48);
+    }
+
+    /* Cover */
+    .cover {
+      position: relative;
+      overflow: hidden;
+      padding: 34px 34px 30px;
+      background:
+        radial-gradient(ellipse 68% 58% at 50% -18%, rgba(218, 199, 170, 0.16), transparent 72%),
+        linear-gradient(180deg, #1b1e27 0%, #12141a 100%);
+      border: 1px solid var(--border-medium);
+      border-radius: 26px;
+      box-shadow: inset 0 1px 0 rgba(255, 250, 242, 0.18), 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .cover__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 26px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand__mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(150deg, #2b2f3a 0%, #12141a 100%);
+      border: 1px solid rgba(218, 199, 170, 0.32);
+      box-shadow: inset 0 1px 0 rgba(255, 250, 242, 0.22);
+      display: grid;
+      place-items: center;
+      padding: 6px;
+    }
+    .brand__name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+    .brand__name span {
+      font-weight: 400;
+      color: var(--ink-secondary);
+      margin-left: 3px;
+    }
+    .brand__domain {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+    .cover__right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .doc-meta {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+    .doc-meta b { color: var(--titanium-bright); font-weight: 500; }
+    .pdf-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(244, 240, 232, 0.06);
+      border: 1px solid var(--border-medium);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .pdf-pill:hover {
+      background: rgba(244, 240, 232, 0.11);
+      border-color: var(--border-titanium);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--titanium);
+      margin-bottom: 12px;
+    }
+    .cover__title {
+      font-size: clamp(28px, 4.3vw, 40px);
+      font-weight: 700;
+      line-height: 1.09;
+      letter-spacing: -0.035em;
+      color: var(--ink-primary);
+      max-width: 680px;
+      margin-bottom: 14px;
+    }
+    .serif-accent {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--titanium-bright);
+      font-size: 1.12em;
+    }
+    .cover__sub {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      max-width: 640px;
+      margin-bottom: 24px;
+    }
+
+    .prepared-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .prepared-cell {
+      background: rgba(11, 12, 15, 0.72);
+      padding: 13px 16px;
+    }
+    .prepared-cell__k {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+    .prepared-cell__v {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .prepared-cell__v--em { color: var(--emerald); }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .sec-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+    .sec-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--titanium);
+      margin-bottom: 5px;
+    }
+    .sec-desc {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      max-width: 560px;
+    }
+
+    /* 4 Pillars Grid */
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .pillar {
+      background: rgba(11, 12, 15, 0.56);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pillar__tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--titanium);
+    }
+    .pillar__title {
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+    .pillar__text {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    /* Feature Vault Checklist */
+    .vault-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px;
+    }
+    .vault-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(11, 12, 15, 0.42);
+      border: 1px solid rgba(244, 240, 232, 0.05);
+    }
+    .check {
+      width: 18px;
+      height: 18px;
+      border-radius: 99px;
+      background: var(--emerald-wash);
+      color: var(--emerald);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .vault-item__title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .vault-item__sub {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    /* Comparison Table */
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+    .comp-table th, .comp-table td {
+      padding: 13px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .comp-table tr:last-child td { border-bottom: none; }
+    .comp-table thead th {
+      background: rgba(11, 12, 15, 0.8);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+    .comp-table thead th.hl {
+      color: var(--titanium-bright);
+      background: rgba(218, 199, 170, 0.1);
+    }
+    .comp-table tbody td { background: rgba(11, 12, 15, 0.45); color: var(--ink-secondary); }
+    .comp-table tbody td:first-child { color: var(--ink-primary); font-weight: 500; }
+    .comp-table tbody td.hl {
+      background: rgba(218, 199, 170, 0.06);
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+    .hl-green { color: var(--emerald) !important; font-weight: 700 !important; }
+
+    /* Handover Timeline */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .step {
+      background: rgba(11, 12, 15, 0.56);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .step__num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--titanium);
+      margin-bottom: 8px;
+    }
+    .step__title {
+      font-size: 14.5px;
+      font-weight: 650;
+      color: var(--ink-primary);
+      margin-bottom: 6px;
+    }
+    .step__desc {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    /* Transparency Note */
+    .note-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(218, 199, 170, 0.07);
+      border: 1px solid rgba(218, 199, 170, 0.22);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+    .note-box b { color: var(--titanium-bright); font-weight: 600; }
+
+    /* ================= RAZORPAY INVESTMENT & PAYMENT BOX ================= */
+    .pay-panel {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .price-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--titanium);
+      margin-bottom: 8px;
+    }
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .price-main {
+      font-size: 44px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .price-term {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--emerald);
+      font-weight: 500;
+    }
+    .price-sub {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin-bottom: 16px;
+    }
+    .price-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--ink-primary);
+    }
+    .price-bullets li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rzp-card {
+      background: rgba(11, 12, 15, 0.78);
+      border: 1px solid var(--border-titanium);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+    }
+    .rzp-card__label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--titanium);
+    }
+    .pay-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+      padding: 15px 22px;
+      border-radius: 999px;
+      background: var(--pearl);
+      color: var(--pearl-ink);
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      box-shadow: inset 0 1px 0 #ffffff, 0 10px 28px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .pay-cta:hover { background: var(--pearl-hover); transform: translateY(-1px); }
+    .rzp-url-box {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(244, 240, 232, 0.04);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--titanium-bright);
+      word-break: break-all;
+      text-decoration: none;
+      display: block;
+    }
+    .rzp-url-box:hover { border-color: var(--border-titanium); }
+    .rzp-trust {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Footer */
+    .doc-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 6px 6px 0;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+    .doc-footer b { color: var(--ink-primary); font-weight: 600; }
+
+    @media (max-width: 760px) {
+      .founder-bar__grid { grid-template-columns: 1fr 1fr; }
+      .prepared-strip, .pillars, .vault-grid, .steps, .pay-panel { grid-template-columns: 1fr; }
+      .cover, .panel { padding: 22px 20px; }
+      .doc-meta { text-align: left; }
+    }
+
+    /* ================= CLEAN A4 DARK PDF PRINT LAYOUT ================= */
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+    @media print {
+      html, body {
+        background: #0b0c0f !important;
+        color: #f4f1ea !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        padding: 0 !important;
+      }
+      .no-print { display: none !important; }
+      .doc { margin: 0 auto !important; padding: 0 !important; max-width: 100% !important; gap: 14px !important; }
+      .cover, .panel { box-shadow: none !important; }
+      a[href]:after { content: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== FOUNDER LINK GENERATOR BAR (SHOWN AT /proposal OR /proposal?edit=1) ==================== -->
+  <div id="founderBar" class="founder-bar no-print">
+    <div class="founder-bar__inner">
+      <div class="founder-bar__top">
+        <div class="founder-bar__title">
+          <span class="founder-bar__dot"></span>
+          Founder Proposal Builder · Auto-Hidden on Client Links &amp; PDFs
+        </div>
+        <div class="f-actions">
+          <button id="copyLinkBtn" type="button" class="f-btn f-btn--em" onclick="copyShareLink()">Copy Client Link</button>
+          <button type="button" class="f-btn f-btn--pri" onclick="window.print()">Download PDF →</button>
+        </div>
+      </div>
+      <div class="founder-bar__grid">
+        <div class="f-field">
+          <label for="inpClient">Client Name</label>
+          <input id="inpClient" class="f-input" type="text" placeholder="e.g., Alok Yadav" oninput="syncProposal()" />
+        </div>
+        <div class="f-field">
+          <label for="inpBiz">Company / Agency</label>
+          <input id="inpBiz" class="f-input" type="text" placeholder="e.g., Ace of Ads" oninput="syncProposal()" />
+        </div>
+        <div class="f-field">
+          <label for="inpPrice">Price (₹)</label>
+          <input id="inpPrice" class="f-input f-input--mono" type="text" value="15,000" oninput="syncProposal()" />
+        </div>
+        <div class="f-field">
+          <label for="inpRzp">Razorpay Payment Link</label>
+          <input id="inpRzp" class="f-input f-input--mono" type="url" value="https://rzp.io/rzp/turbolead" oninput="syncProposal()" />
+        </div>
+      </div>
+      <div class="share-strip">
+        <span style="flex-shrink:0;">Shareable Client URL:</span>
+        <span id="shareUrlPreview" class="share-strip__url">https://turboleadcrm.com/proposal</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CLIENT-FACING PROPOSAL DOCUMENT ==================== -->
+  <main class="doc">
+
+    <!-- 1. COVER HEADER -->
+    <section class="cover">
+      <div class="cover__top">
+        <div class="brand">
+          <div class="brand__mark">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" width="26" height="26">
+              <defs>
+                <linearGradient id="tl-pearl" x1="10" y1="12" x2="50" y2="52" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="65%" stop-color="#F1ECE2"/>
+                  <stop offset="100%" stop-color="#DDD4C4"/>
+                </linearGradient>
+                <linearGradient id="tl-titanium" x1="20" y1="20" x2="54" y2="52" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#E6D5BA"/>
+                  <stop offset="100%" stop-color="#A69377"/>
+                </linearGradient>
+              </defs>
+              <path d="M10.5 13H43.5L38 22H28V36L19.5 50.5V22H5.5L10.5 13Z" fill="url(#tl-pearl)"/>
+              <path d="M28 22L32.6 29.8L19.5 50.5L28 36V22Z" fill="url(#tl-titanium)"/>
+              <path d="M49 13V41.5H58.5L53 50.5H25.5L49 13Z" fill="url(#tl-pearl)"/>
+              <path d="M49 13V33L40 41.5H25.5L49 13Z" fill="url(#tl-titanium)" opacity="0.55"/>
+              <path d="M40 41.5H58.5L53 50.5H25.5L40 41.5Z" fill="url(#tl-pearl)"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand__name">Turbo Leads<span>CRM</span></div>
+            <div class="brand__domain">app.turboleadcrm.com</div>
+          </div>
+        </div>
+
+        <div class="cover__right">
+          <div class="doc-meta">
+            <div>PROPOSAL · <b id="propDate">8 Dec 2026</b></div>
+            <div>ACCESS · <b>LIFETIME SUB-ACCOUNT</b></div>
+          </div>
+          <button type="button" class="pdf-pill no-print" onclick="window.print()" title="Download proposal as PDF">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Save PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="eyebrow">Private GoHighLevel Sub-Account Proposal</div>
+      <h1 class="cover__title">
+        Own the full GoHighLevel CRM — <span class="serif-accent">without renting it every month.</span>
+      </h1>
+      <p class="cover__sub">
+        Your own private, official GoHighLevel sub-account pre-loaded with ready-to-run automation Snapshots, a 28-video guided setup course, and instant handover the moment you enroll.
+      </p>
+
+      <div class="prepared-strip">
+        <div class="prepared-cell">
+          <div class="prepared-cell__k">Prepared For</div>
+          <div id="outClient" class="prepared-cell__v">Alok Yadav</div>
+        </div>
+        <div class="prepared-cell">
+          <div class="prepared-cell__k">Organization</div>
+          <div id="outBiz" class="prepared-cell__v">Ace of Ads</div>
+        </div>
+        <div class="prepared-cell">
+          <div class="prepared-cell__k">Activation Timeline</div>
+          <div class="prepared-cell__v prepared-cell__v--em">0-Day Wait · Instant Access</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. WHAT'S INCLUDED (4 CORE PILLARS) -->
+    <section class="panel">
+      <div class="sec-head">
+        <div>
+          <div class="sec-num">01 · Core Deliverables</div>
+          <h2 class="sec-title">Everything Included Inside Your Account</h2>
+        </div>
+        <p class="sec-desc">Transparently powered by official GoHighLevel infrastructure — configured for Indian &amp; global operators from Day 1.</p>
+      </div>
+
+      <div class="pillars">
+        <div class="pillar">
+          <span class="pillar__tag">Pillar 01</span>
+          <div class="pillar__title">Private Official GoHighLevel Sub-Account</div>
+          <p class="pillar__text">100% isolated workspace at <b>app.turboleadcrm.com</b> with full admin ownership, unlimited contacts, and <b>unlimited team users</b> with zero per-seat charges.</p>
+        </div>
+
+        <div class="pillar">
+          <span class="pillar__tag">Pillar 02</span>
+          <div class="pillar__title">Pre-Loaded Conversion Snapshots</div>
+          <p class="pillar__text">No blank screen. Your account arrives pre-loaded with proven pipelines, instant lead follow-up, missed-call text-back, calendar reminders, and 5-star Google review automation.</p>
+        </div>
+
+        <div class="pillar">
+          <span class="pillar__tag">Pillar 03</span>
+          <div class="pillar__title">28-Video Guided Quick-Start Course</div>
+          <p class="pillar__text">Bite-sized, step-by-step training built right inside your dashboard so you or your team can customize workflows, connect WhatsApp/Meta Ads, and go live in under 20 minutes.</p>
+        </div>
+
+        <div class="pillar">
+          <span class="pillar__tag">Pillar 04</span>
+          <div class="pillar__title">India-Ready Integrations &amp; Direct Support</div>
+          <p class="pillar__text">Built for WhatsApp Business API, Meta Lead Ads 2-way sync, Razorpay &amp; Stripe invoicing, Google Calendar sync, and IST (Asia/Kolkata) scheduling — backed by direct WhatsApp support.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FULL FEATURE VAULT -->
+    <section class="panel">
+      <div class="sec-head">
+        <div>
+          <div class="sec-num">02 · Complete Platform Stack</div>
+          <h2 class="sec-title">One Workspace Replacing 8+ Monthly Tools</h2>
+        </div>
+      </div>
+
+      <div class="vault-grid">
+        <div class="vault-item">
+          <span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <div>
+            <div class="vault-item__title">Unified Conversations Inbox</div>
+            <div class="vault-item__sub">WhatsApp, Instagram DM, Facebook Messenger, Email, SMS &amp; Calls in one thread.</div>
+          </div>
+        </div>
+
+        <div class="vault-item">
+          <span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <div>
+            <div class="vault-item__title">Visual Opportunities &amp; Sales Pipelines</div>
+            <div class="vault-item__sub">Track every inquiry, booked call, proposal, and closed deal — replaces messy spreadsheets.</div>
+          </div>
+        </div>
+
+        <div class="vault-item">
+          <span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <div>
+            <div class="vault-item__title">Visual Workflow Automation Engine</div>
+            <div class="vault-item__sub">Instant 15-sec replies, 7-day lead chases, missed-call text-back, and database reactivation.</div>
+          </div>
+        </div>
+
+        <div class="vault-item">
+          <span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <div>
+            <div class="vault-item__title">Smart Calendars &amp; Show-Up Reminders</div>
+            <div class="vault-item__sub">2-way Google/Zoom sync with automated 24h &amp; 2h WhatsApp reminders + no-show recovery.</div>
+          </div>
+        </div>
+
+        <div class="vault-item">
+          <span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <div>
+            <div class="vault-item__title">Funnels, Websites, Forms &amp; Chat Widget</div>
+            <div class="vault-item__sub">Unlimited landing pages, lead capture forms, surveys, QR codes, and website chat widget.</div>
+          </div>
+        </div>
+
+        <div class="vault-item">
+          <span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <div>
+            <div class="vault-item__title">Automated Google Review Booster</div>
+            <div class="vault-item__sub">1-click review requests that grow 5-star Google ratings automatically after every client win.</div>
+          </div>
+        </div>
+
+        <div class="vault-item">
+          <span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <div>
+            <div class="vault-item__title">Social Planner &amp; Email Marketing</div>
+            <div class="vault-item__sub">Schedule Instagram, Facebook &amp; LinkedIn posts and send broadcast or drip email campaigns.</div>
+          </div>
+        </div>
+
+        <div class="vault-item">
+          <span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <div>
+            <div class="vault-item__title">Payments, Proposals &amp; Mobile App</div>
+            <div class="vault-item__sub">Connect Razorpay / Stripe for invoices &amp; links, plus iOS &amp; Android mobile app access.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ANNUAL MATH COMPARISON -->
+    <section class="panel">
+      <div class="sec-head">
+        <div>
+          <div class="sec-num">03 · The Yearly Math</div>
+          <h2 class="sec-title">GoHighLevel Direct vs. Turbo Leads Lifetime</h2>
+        </div>
+      </div>
+
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>What You Get</th>
+            <th>GoHighLevel Direct</th>
+            <th class="hl">Turbo Leads CRM (Lifetime)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>CRM Software Subscription</td>
+            <td>$97 – $297 / month (₹9,000 – ₹27,600/mo)</td>
+            <td class="hl hl-green">₹0 / month (One-Time <span class="outPrice">₹15,000</span>)</td>
+          </tr>
+          <tr>
+            <td>12-Month Software Cost</td>
+            <td>₹1,08,000 – ₹3,31,000+ / year</td>
+            <td class="hl hl-green"><span class="outPrice">₹15,000</span> Total · Pay Once</td>
+          </tr>
+          <tr>
+            <td>Team Users &amp; Contacts</td>
+            <td>Unlimited</td>
+            <td class="hl">Unlimited (Zero Per-Seat Fees)</td>
+          </tr>
+          <tr>
+            <td>Ready-to-Use Snapshots &amp; Workflows</td>
+            <td>Blank account (build from scratch)</td>
+            <td class="hl">Pre-Loaded on Day 1</td>
+          </tr>
+          <tr>
+            <td>Guided Setup Course &amp; India Support</td>
+            <td>US help docs only</td>
+            <td class="hl">28-Video Course + Direct WhatsApp Support</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="note-box">
+        <b>100% Transparent Usage Note:</b> Your Turbo Leads CRM software subscription is a <b>one-time payment of <span class="outPrice">₹15,000</span></b> (zero recurring platform rent to us). Optional third-party carrier charges — such as official Meta WhatsApp API per-conversation fees, SMS/calling credits, or AI add-ons if you enable them — are standard pass-through usage billed directly at actuals.
+      </div>
+    </section>
+
+    <!-- 5. INSTANT HANDOVER PROCESS -->
+    <section class="panel">
+      <div class="sec-head">
+        <div>
+          <div class="sec-num">04 · Activation Roadmap</div>
+          <h2 class="sec-title">Live in 3 Simple Steps — Zero Waiting</h2>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step__num">STEP 01 · TODAY</div>
+          <div class="step__title">Confirm via Razorpay</div>
+          <p class="step__desc">Complete the one-time payment securely via UPI, Card, or NetBanking using the official Razorpay link below.</p>
+        </div>
+        <div class="step">
+          <div class="step__num">STEP 02 · INSTANT</div>
+          <div class="step__title">Sub-Account Handover</div>
+          <p class="step__desc">Your private GoHighLevel sub-account is provisioned with our Master Snapshot pre-loaded and credentials sent straight to your WhatsApp &amp; Email.</p>
+        </div>
+        <div class="step">
+          <div class="step__num">STEP 03 · 20 MINS</div>
+          <div class="step__title">Plug In &amp; Go Live</div>
+          <p class="step__desc">Fill in your business details, connect WhatsApp / Google Calendar / Meta Ads using our guided walkthrough, and start capturing leads on autopilot.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. INVESTMENT & RAZORPAY PAYMENT LINK BOX -->
+    <section class="panel panel--titanium">
+      <div class="pay-panel">
+        <div>
+          <div class="price-eyebrow">One-Time Lifetime Investment</div>
+          <div class="price-row">
+            <div class="price-main outPrice">₹15,000</div>
+            <div class="price-term">ONE-TIME · ₹0/MO RENT</div>
+          </div>
+          <p class="price-sub">Includes your private GoHighLevel sub-account, pre-loaded Snapshots, 28-video onboarding course, unlimited users, and priority WhatsApp support.</p>
+          <ul class="price-bullets">
+            <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span> Instant sub-account credentials upon confirmation</li>
+            <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span> 100% private data &amp; full sub-account admin control</li>
+            <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span> Official Razorpay payment receipt issued automatically</li>
+          </ul>
+        </div>
+
+        <div class="rzp-card">
+          <div class="rzp-card__label">Official Razorpay Checkout</div>
+          <a id="payCtaBtn" href="https://rzp.io/rzp/turbolead" target="_blank" rel="noopener noreferrer" class="pay-cta">
+            <span>Pay ₹15,000 via Razorpay</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <a id="payUrlDisplay" href="https://rzp.io/rzp/turbolead" target="_blank" rel="noopener noreferrer" class="rzp-url-box">
+            https://rzp.io/rzp/turbolead
+          </a>
+          <div class="rzp-trust">
+            <span>UPI</span> · <span>Credit / Debit Cards</span> · <span>NetBanking</span> · <span>Secured by Razorpay</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="doc-footer">
+      <div>Prepared by <b>M Yashas</b> · Founder, Turbo Leads CRM</div>
+      <div><b>turboleadcrm.com</b> · app.turboleadcrm.com</div>
+    </footer>
+
+  </main>
+
+  <script>
+    const DEFAULT_PAY_URL = "https://rzp.io/rzp/turbolead";
+    const DEFAULT_PRICE   = "15,000";
+
+    function formatToday() {
+      const d = new Date();
+      return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function normalizePrice(val) {
+      const clean = String(val || DEFAULT_PRICE).replace(/^₹\s*/, "").trim();
+      return "₹" + (clean || DEFAULT_PRICE);
+    }
+
+    function buildClientUrl(client, biz, priceRaw, rzpRaw) {
+      const base = (window.location.origin && window.location.origin !== "null" && window.location.protocol.startsWith("http"))
+        ? (window.location.origin + "/proposal")
+        : "https://turboleadcrm.com/proposal";
+      const qs = new URLSearchParams();
+      if (client) qs.set("name", client);
+      if (biz) qs.set("biz", biz);
+      const cleanPrice = String(priceRaw || "").replace(/^₹\s*/, "").trim();
+      if (cleanPrice && cleanPrice !== DEFAULT_PRICE) qs.set("price", cleanPrice);
+      if (rzpRaw && rzpRaw !== DEFAULT_PAY_URL) qs.set("pay", rzpRaw);
+      const qStr = qs.toString();
+      return qStr ? `${base}?${qStr}` : base;
+    }
+
+    function syncProposal() {
+      const client   = document.getElementById("inpClient").value.trim();
+      const biz      = document.getElementById("inpBiz").value.trim();
+      const priceRaw = document.getElementById("inpPrice").value.trim();
+      const price    = normalizePrice(priceRaw);
+      const rzpRaw   = document.getElementById("inpRzp").value.trim() || DEFAULT_PAY_URL;
+
+      document.getElementById("outClient").textContent = client || "Valued Partner";
+      document.getElementById("outBiz").textContent    = biz || "Private Sub-Account";
+      document.querySelectorAll(".outPrice").forEach(el => { el.textContent = price; });
+      if (client) document.title = `Turbo Leads CRM Proposal — ${client}`;
+
+      const safePay = /^https?:\/\//i.test(rzpRaw) ? rzpRaw : DEFAULT_PAY_URL;
+      const btn = document.getElementById("payCtaBtn");
+      const urlBox = document.getElementById("payUrlDisplay");
+      btn.href = safePay;
+      btn.innerHTML = `<span>Pay ${price} via Razorpay</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`;
+      urlBox.href = safePay;
+      urlBox.textContent = safePay;
+
+      const shareUrl = buildClientUrl(client, biz, priceRaw, safePay);
+      const prev = document.getElementById("shareUrlPreview");
+      if (prev) prev.textContent = shareUrl;
+    }
+
+    function copyShareLink() {
+      const txt = document.getElementById("shareUrlPreview").textContent;
+      const btn = document.getElementById("copyLinkBtn");
+      const done = () => {
+        btn.textContent = "Copied Link ✓";
+        setTimeout(() => { btn.textContent = "Copy Client Link"; }, 2500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(() => { prompt("Copy this client link:", txt); });
+      } else {
+        prompt("Copy this client link:", txt);
+      }
+    }
+
+    (function init() {
+      document.getElementById("propDate").textContent = formatToday();
+      const params = new URLSearchParams(window.location.search);
+      const pName  = params.get("name") || params.get("client") || "";
+      const pBiz   = params.get("biz") || params.get("company") || "";
+      const pPrice = params.get("price") || DEFAULT_PRICE;
+      const pPay   = params.get("pay") || params.get("rzp") || DEFAULT_PAY_URL;
+      const isEdit = params.get("edit") === "1" || (!pName && !pBiz);
+
+      document.getElementById("inpClient").value = pName;
+      document.getElementById("inpBiz").value    = pBiz;
+      document.getElementById("inpPrice").value  = pPrice;
+      document.getElementById("inpRzp").value    = pPay;
+
+      if (isEdit) {
+        document.getElementById("founderBar").classList.add("is-open");
+      }
+      syncProposal();
+    })();
+  </script>
+</body>
+</html>
