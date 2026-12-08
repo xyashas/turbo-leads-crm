@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script defer src="https://cdn.jsdelivr.net/npm/pdfkit@0.15.0/js/pdfkit.standalone.js"></script>
   <style>
     :root {
       --bg-deep: #0b0c0f;
@@ -695,7 +696,7 @@
         </div>
         <div class="f-actions">
           <button id="copyLinkBtn" type="button" class="f-btn f-btn--em" onclick="copyShareLink()">Copy Client Link</button>
-          <button type="button" class="f-btn f-btn--pri" onclick="window.print()">Download PDF →</button>
+          <button id="barPdfBtn" type="button" class="f-btn f-btn--pri" onclick="downloadProposalPdf(this)">Download PDF →</button>
         </div>
       </div>
       <div class="founder-bar__grid">
@@ -761,9 +762,9 @@
             <div>PROPOSAL · <b id="propDate">8 Dec 2026</b></div>
             <div>ACCESS · <b>LIFETIME SUB-ACCOUNT</b></div>
           </div>
-          <button type="button" class="pdf-pill no-print" onclick="window.print()" title="Download proposal as PDF">
+          <button id="coverPdfBtn" type="button" class="pdf-pill no-print" onclick="downloadProposalPdf(this)" title="Download branded PDF via PDFKit">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Save PDF</span>
+            <span>Download PDF</span>
           </button>
         </div>
       </div>
@@ -1111,6 +1112,436 @@
       }
       syncProposal();
     })();
+
+    // ============================================================================
+    // BROWSER-SIDE PDFKIT PROPOSAL GENERATOR (Exact Brand Colors + Clickable Razorpay Link)
+    // ============================================================================
+    const PDF_FONT_URLS = {
+      reg:   "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/poppins/Poppins-Regular.ttf",
+      semi:  "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/poppins/Poppins-SemiBold.ttf",
+      bold:  "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/poppins/Poppins-Bold.ttf",
+      serif: "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/instrumentserif/InstrumentSerif-Italic.ttf"
+    };
+    let cachedPdfFonts = null;
+
+    async function loadPdfFonts() {
+      if (cachedPdfFonts) return cachedPdfFonts;
+      try {
+        const entries = await Promise.all(
+          Object.entries(PDF_FONT_URLS).map(async ([k, url]) => {
+            const res = await fetch(url, { mode: "cors" });
+            if (!res.ok) throw new Error("Font HTTP " + res.status);
+            return [k, await res.arrayBuffer()];
+          })
+        );
+        cachedPdfFonts = Object.fromEntries(entries);
+        return cachedPdfFonts;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function drawVectorTlLogo(doc, x, y, size) {
+      const s = size / 64;
+      doc.save();
+      doc.translate(x, y).scale(s);
+      // Rounded obsidian container with warm titanium border
+      doc.roundedRect(0, 0, 64, 64, 15).fill("#1A1D26");
+      doc.roundedRect(0.75, 0.75, 62.5, 62.5, 14.5).lineWidth(1.5).strokeColor("#DAC7AA").strokeOpacity(0.45).stroke();
+      doc.strokeOpacity(1);
+      // Interlocking TL Prism paths (exact brand coordinates)
+      doc.path("M 10.5 13 L 43.5 13 L 38 22 L 28 22 L 28 36 L 19.5 50.5 L 19.5 22 L 5.5 22 Z").fill("#F4F1EA");
+      doc.path("M 28 22 L 32.6 29.8 L 19.5 50.5 L 28 36 Z").fill("#C8B292");
+      doc.path("M 49 13 L 49 41.5 L 58.5 41.5 L 53 50.5 L 25.5 50.5 Z").fill("#F4F1EA");
+      doc.path("M 49 13 L 49 33 L 40 41.5 L 25.5 41.5 Z").fillOpacity(0.6).fill("#C8B292");
+      doc.fillOpacity(1);
+      doc.path("M 40 41.5 L 58.5 41.5 L 53 50.5 L 25.5 50.5 Z").fill("#F4F1EA");
+      doc.restore();
+    }
+
+    function drawCheckDot(doc, cx, cy) {
+      doc.save();
+      doc.circle(cx, cy, 6.5).fillOpacity(0.16).fill("#57D682");
+      doc.fillOpacity(1);
+      doc.moveTo(cx - 2.8, cy + 0.1).lineTo(cx - 0.7, cy + 2.3).lineTo(cx + 3.2, cy - 2.1)
+        .lineWidth(1.5).lineCap("round").lineJoin("round").strokeColor("#57D682").stroke();
+      doc.restore();
+    }
+
+    async function generateProposalPdfBlob(opts) {
+      if (typeof PDFDocument === "undefined") {
+        throw new Error("PDFKit is still loading — please try again in a second.");
+      }
+      const fonts = await loadPdfFonts();
+      const hasCustom = !!(fonts && fonts.reg && fonts.bold);
+      const F = {
+        reg:   hasCustom ? "TL-Reg"   : "Helvetica",
+        semi:  hasCustom ? "TL-Semi"  : "Helvetica-Bold",
+        bold:  hasCustom ? "TL-Bold"  : "Helvetica-Bold",
+        serif: (hasCustom && fonts.serif) ? "TL-Serif" : "Times-Italic"
+      };
+      const cur = s => hasCustom ? s : String(s).replace(/₹/g, "Rs. ").replace(/→/g, "->");
+
+      const W = 595.28, H = 841.89, M = 34, CW = W - M * 2;
+      const doc = new PDFDocument({
+        size: "A4",
+        margin: 0,
+        info: {
+          Title: `Turbo Leads CRM Proposal — ${opts.client}`,
+          Author: "M Yashas — Turbo Leads CRM",
+          Subject: "Private GoHighLevel Lifetime Sub-Account Proposal"
+        }
+      });
+
+      if (hasCustom) {
+        doc.registerFont("TL-Reg",   fonts.reg);
+        doc.registerFont("TL-Semi",  fonts.semi || fonts.bold);
+        doc.registerFont("TL-Bold",  fonts.bold);
+        if (fonts.serif) doc.registerFont("TL-Serif", fonts.serif);
+      }
+
+      const chunks = [];
+      const donePromise = new Promise((resolve, reject) => {
+        doc.on("data", c => chunks.push(c));
+        doc.on("end", () => resolve(new Blob(chunks, { type: "application/pdf" })));
+        doc.on("error", reject);
+      });
+
+      const C = {
+        bg:       "#0B0C0F",
+        card:     "#161920",
+        cardTop:  "#1B1F29",
+        inner:    "#101217",
+        border:   "#2A2E39",
+        titBdr:   "#6B5E4B",
+        ink:      "#F4F1EA",
+        sec:      "#A5A39C",
+        muted:    "#72706B",
+        tit:      "#DAC7AA",
+        titHi:    "#EADBC4",
+        emerald:  "#57D682",
+        pearl:    "#F4F1EA",
+        pearlInk: "#0B0C0F"
+      };
+
+      const paintBg = () => {
+        doc.rect(0, 0, W, H).fill(C.bg);
+      };
+
+      // ================= PAGE 1: COVER + CORE DELIVERABLES + 8-MODULE STACK =================
+      paintBg();
+
+      // Cover Card
+      const covY = 30, covH = 250;
+      doc.roundedRect(M, covY, CW, covH, 16).fill(C.cardTop);
+      doc.roundedRect(M, covY, CW, covH, 16).lineWidth(1).strokeColor(C.titBdr).strokeOpacity(0.55).stroke();
+      doc.strokeOpacity(1);
+
+      // Top bar inside cover
+      drawVectorTlLogo(doc, M + 20, covY + 18, 30);
+      doc.font(F.bold).fontSize(13).fillColor(C.ink).text("Turbo Leads", M + 58, covY + 19, { continued: true })
+        .font(F.reg).fillColor(C.sec).text(" CRM");
+      doc.font(F.reg).fontSize(8).fillColor(C.muted).text("app.turboleadcrm.com", M + 58, covY + 35);
+
+      doc.font(F.semi).fontSize(8).fillColor(C.titHi)
+        .text(`PROPOSAL  ·  ${opts.date}`, W - M - 210, covY + 20, { width: 190, align: "right" });
+      doc.font(F.reg).fontSize(7.8).fillColor(C.sec)
+        .text("LIFETIME SUB-ACCOUNT ACCESS", W - M - 210, covY + 33, { width: 190, align: "right" });
+
+      doc.moveTo(M + 20, covY + 58).lineTo(W - M - 20, covY + 58).lineWidth(0.75).strokeColor(C.border).stroke();
+
+      // Hero copy
+      doc.font(F.semi).fontSize(8).fillColor(C.tit)
+        .text("PRIVATE GOHIGHLEVEL SUB-ACCOUNT PROPOSAL", M + 20, covY + 70, { characterSpacing: 1.2 });
+
+      doc.font(F.bold).fontSize(21.5).fillColor(C.ink)
+        .text("Own the full GoHighLevel CRM —", M + 20, covY + 86, { width: CW - 40 });
+      doc.font(F.serif).fontSize(25).fillColor(C.titHi)
+        .text("without renting it every month.", M + 20, covY + 111, { width: CW - 40 });
+
+      doc.font(F.reg).fontSize(9.5).fillColor(C.sec)
+        .text("Your own private, official GoHighLevel sub-account pre-loaded with ready-to-run automation Snapshots, a 28-video guided setup course, and instant handover the moment you enroll.", M + 20, covY + 146, { width: CW - 44, lineGap: 2.5 });
+
+      // 3-Column Prepared For Strip
+      const stY = covY + 188, stH = 44, stW = CW - 40, colW3 = stW / 3;
+      doc.roundedRect(M + 20, stY, stW, stH, 10).fill(C.inner);
+      doc.roundedRect(M + 20, stY, stW, stH, 10).lineWidth(0.75).strokeColor(C.border).stroke();
+      doc.moveTo(M + 20 + colW3, stY).lineTo(M + 20 + colW3, stY + stH).strokeColor(C.border).stroke();
+      doc.moveTo(M + 20 + colW3 * 2, stY).lineTo(M + 20 + colW3 * 2, stY + stH).strokeColor(C.border).stroke();
+
+      const stripCells = [
+        { k: "PREPARED FOR",        v: opts.client, c: C.ink },
+        { k: "ORGANIZATION",        v: opts.biz,    c: C.ink },
+        { k: "ACTIVATION TIMELINE", v: "0-Day Wait · Instant Access", c: C.emerald }
+      ];
+      stripCells.forEach((cell, i) => {
+        const cx = M + 20 + i * colW3 + 12;
+        doc.font(F.semi).fontSize(7).fillColor(C.muted).text(cell.k, cx, stY + 8, { characterSpacing: 0.9, width: colW3 - 20 });
+        doc.font(F.semi).fontSize(10).fillColor(cell.c).text(cell.v, cx, stY + 21, { width: colW3 - 20, ellipsis: true, lineBreak: false });
+      });
+
+      // SECTION 01: Core Deliverables (2x2 Pillars)
+      const s1Y = 294, s1H = 232;
+      doc.roundedRect(M, s1Y, CW, s1H, 15).fill(C.card);
+      doc.roundedRect(M, s1Y, CW, s1H, 15).lineWidth(0.75).strokeColor(C.border).stroke();
+
+      doc.font(F.semi).fontSize(7.5).fillColor(C.tit).text("01  ·  CORE DELIVERABLES", M + 20, s1Y + 16, { characterSpacing: 1.1 });
+      doc.font(F.bold).fontSize(14).fillColor(C.ink).text("Everything Included Inside Your Account", M + 20, s1Y + 29);
+
+      const pillars = [
+        { tag: "PILLAR 01", title: "Private Official GoHighLevel Sub-Account", desc: "100% isolated workspace at app.turboleadcrm.com with full admin ownership, unlimited contacts, and unlimited team users with zero per-seat fees." },
+        { tag: "PILLAR 02", title: "Pre-Loaded Conversion Snapshots", desc: "No blank screen. Arrives pre-loaded with sales pipelines, instant lead follow-up, missed-call text-back, calendar reminders, and Google review automation." },
+        { tag: "PILLAR 03", title: "28-Video Guided Quick-Start Course", desc: "Bite-sized, step-by-step training built right inside your dashboard so your team can connect WhatsApp & Meta Ads and go live in under 20 minutes." },
+        { tag: "PILLAR 04", title: "India-Ready Integrations & Direct Support", desc: "Built for WhatsApp Business API, Meta Lead Ads 2-way sync, Razorpay & Stripe invoicing, Google Calendar sync, and IST scheduling with WhatsApp support." }
+      ];
+      const pGap = 10, pW = (CW - 40 - pGap) / 2, pH = 77;
+      pillars.forEach((p, idx) => {
+        const col = idx % 2, row = Math.floor(idx / 2);
+        const px = M + 20 + col * (pW + pGap);
+        const py = s1Y + 56 + row * (pH + pGap);
+        doc.roundedRect(px, py, pW, pH, 10).fill(C.inner);
+        doc.roundedRect(px, py, pW, pH, 10).lineWidth(0.6).strokeColor(C.border).stroke();
+        doc.font(F.semi).fontSize(7).fillColor(C.tit).text(p.tag, px + 12, py + 9, { characterSpacing: 0.9 });
+        doc.font(F.semi).fontSize(9.5).fillColor(C.ink).text(p.title, px + 12, py + 21, { width: pW - 24 });
+        doc.font(F.reg).fontSize(7.8).fillColor(C.sec).text(p.desc, px + 12, py + 36, { width: pW - 24, lineGap: 1.6 });
+      });
+
+      // SECTION 02: Complete Platform Stack (2x4 Vault)
+      const s2Y = 540, s2H = 256;
+      doc.roundedRect(M, s2Y, CW, s2H, 15).fill(C.card);
+      doc.roundedRect(M, s2Y, CW, s2H, 15).lineWidth(0.75).strokeColor(C.border).stroke();
+
+      doc.font(F.semi).fontSize(7.5).fillColor(C.tit).text("02  ·  COMPLETE PLATFORM STACK", M + 20, s2Y + 16, { characterSpacing: 1.1 });
+      doc.font(F.bold).fontSize(14).fillColor(C.ink).text("One Workspace Replacing 8+ Monthly Tools", M + 20, s2Y + 29);
+
+      const vault = [
+        ["Unified Conversations Inbox", "WhatsApp, IG DM, FB Messenger, Email, SMS & Calls in one thread."],
+        ["Visual Opportunities & Pipelines", "Track every inquiry, booked call, proposal & close — no messy sheets."],
+        ["Visual Workflow Automation", "Instant 15-sec replies, 7-day chases, missed-call text-back & blasts."],
+        ["Smart Calendars & Reminders", "2-way Google/Zoom sync with 24h & 2h WhatsApp reminders."],
+        ["Funnels, Websites & Forms", "Unlimited landing pages, forms, surveys, QR codes & chat widget."],
+        ["Automated Google Reviews", "1-click review requests that grow 5-star Google ratings automatically."],
+        ["Social Planner & Email Campaigns", "Schedule IG/FB/LinkedIn posts and run email broadcasts & drips."],
+        ["Payments, Proposals & Mobile App", "Connect Razorpay / Stripe for invoices plus iOS & Android mobile app."]
+      ];
+      const vGapX = 10, vGapY = 7, vW = (CW - 40 - vGapX) / 2, vH = 42;
+      vault.forEach(([title, sub], idx) => {
+        const col = idx % 2, row = Math.floor(idx / 2);
+        const vx = M + 20 + col * (vW + vGapX);
+        const vy = s2Y + 56 + row * (vH + vGapY);
+        doc.roundedRect(vx, vy, vW, vH, 8).fill(C.inner);
+        doc.roundedRect(vx, vy, vW, vH, 8).lineWidth(0.5).strokeColor(C.border).stroke();
+        drawCheckDot(doc, vx + 14, vy + 15);
+        doc.font(F.semi).fontSize(8.8).fillColor(C.ink).text(title, vx + 27, vy + 7, { width: vW - 35 });
+        doc.font(F.reg).fontSize(7.4).fillColor(C.sec).text(sub, vx + 27, vy + 20, { width: vW - 35, lineGap: 1.2 });
+      });
+
+      // Page 1 Footer
+      doc.font(F.reg).fontSize(8).fillColor(C.muted)
+        .text("Turbo Leads CRM  ·  Private GoHighLevel Sub-Account Proposal", M + 4, H - 30)
+        .text("Page 1 of 2", W - M - 84, H - 30, { width: 80, align: "right" });
+
+      // ================= PAGE 2: YEARLY MATH + 3-STEP HANDOVER + RAZORPAY CHECKOUT =================
+      doc.addPage({ size: "A4", margin: 0 });
+      paintBg();
+
+      // Page 2 Mini Header
+      drawVectorTlLogo(doc, M, 28, 22);
+      doc.font(F.bold).fontSize(10.5).fillColor(C.ink).text("Turbo Leads", M + 28, 32, { continued: true })
+        .font(F.reg).fillColor(C.sec).text(" CRM");
+      doc.font(F.reg).fontSize(8.5).fillColor(C.sec)
+        .text(`Prepared for ${opts.client}  ·  Page 2 of 2`, W - M - 240, 34, { width: 240, align: "right" });
+
+      // SECTION 03: The Yearly Math
+      const s3Y = 62, s3H = 296;
+      doc.roundedRect(M, s3Y, CW, s3H, 15).fill(C.card);
+      doc.roundedRect(M, s3Y, CW, s3H, 15).lineWidth(0.75).strokeColor(C.border).stroke();
+
+      doc.font(F.semi).fontSize(7.5).fillColor(C.tit).text("03  ·  THE YEARLY MATH", M + 20, s3Y + 15, { characterSpacing: 1.1 });
+      doc.font(F.bold).fontSize(14).fillColor(C.ink).text("GoHighLevel Direct vs. Turbo Leads Lifetime", M + 20, s3Y + 28);
+
+      const tX = M + 20, tY = s3Y + 54, tW = CW - 40;
+      const c1 = 148, c2 = 165, c3 = tW - c1 - c2;
+      const thH = 25, trH = 29;
+      const rows = [
+        ["CRM Software Subscription", "$97 – $297 / mo (₹9,000 – ₹27,600)", cur(`₹0 / month (One-Time ${opts.price})`), true],
+        ["12-Month Software Cost",    cur("₹1,08,000 – ₹3,31,000+ / year"),   cur(`${opts.price} Total · Pay Once`), true],
+        ["Team Users & Contacts",     "Unlimited",                            "Unlimited (Zero Per-Seat Fees)", false],
+        ["Ready-to-Use Snapshots",    "Blank account (build from scratch)",   "Pre-Loaded on Day 1", false],
+        ["Course & India Support",    "US help docs only",                    "28-Video Course + Direct WA Support", false]
+      ];
+      const totalTableH = thH + rows.length * trH;
+      doc.roundedRect(tX, tY, tW, totalTableH, 10).fill(C.inner);
+      doc.rect(tX + c1 + c2, tY, c3, totalTableH).fillOpacity(0.07).fill(C.tit);
+      doc.fillOpacity(1);
+      doc.roundedRect(tX, tY, tW, totalTableH, 10).lineWidth(0.75).strokeColor(C.border).stroke();
+
+      doc.font(F.semi).fontSize(7.5).fillColor(C.sec)
+        .text("WHAT YOU GET", tX + 10, tY + 8, { width: c1 - 14 })
+        .text("GOHIGHLEVEL DIRECT", tX + c1 + 10, tY + 8, { width: c2 - 14 })
+        .fillColor(C.titHi)
+        .text("TURBO LEADS CRM (LIFETIME)", tX + c1 + c2 + 10, tY + 8, { width: c3 - 14 });
+      doc.moveTo(tX, tY + thH).lineTo(tX + tW, tY + thH).lineWidth(0.75).strokeColor(C.border).stroke();
+
+      rows.forEach(([k, direct, tl, isGreen], i) => {
+        const ry = tY + thH + i * trH;
+        if (i > 0) doc.moveTo(tX, ry).lineTo(tX + tW, ry).lineWidth(0.5).strokeColor(C.border).stroke();
+        doc.font(F.semi).fontSize(8.2).fillColor(C.ink).text(cur(k), tX + 10, ry + 9, { width: c1 - 14 });
+        doc.font(F.reg).fontSize(8).fillColor(C.sec).text(cur(direct), tX + c1 + 10, ry + 9, { width: c2 - 14 });
+        doc.font(isGreen ? F.bold : F.semi).fontSize(8.1).fillColor(isGreen ? C.emerald : C.ink)
+          .text(cur(tl), tX + c1 + c2 + 10, ry + 9, { width: c3 - 14 });
+      });
+
+      // Transparency Note (comfortable 46pt height)
+      const nY = tY + totalTableH + 12, nH = 46;
+      doc.roundedRect(tX, nY, tW, nH, 8).fillOpacity(0.09).fill(C.tit);
+      doc.fillOpacity(1);
+      doc.roundedRect(tX, nY, tW, nH, 8).lineWidth(0.6).strokeColor(C.titBdr).stroke();
+      doc.font(F.semi).fontSize(7.6).fillColor(C.titHi)
+        .text("100% Transparent Usage Note: ", tX + 12, nY + 9, { width: tW - 24, continued: true })
+        .font(F.reg).fillColor(C.sec)
+        .text(cur(`Your Turbo Leads CRM software subscription is a one-time payment of ${opts.price} (zero recurring platform rent to us). Optional third-party carrier charges — such as official Meta WhatsApp API per-conversation fees or SMS credits — are standard pass-through usage billed directly at actuals.`), { lineGap: 1.5 });
+
+      // SECTION 04: Activation Roadmap (comfortable 84pt cards)
+      const s4Y = 372, s4H = 152;
+      doc.roundedRect(M, s4Y, CW, s4H, 15).fill(C.card);
+      doc.roundedRect(M, s4Y, CW, s4H, 15).lineWidth(0.75).strokeColor(C.border).stroke();
+
+      doc.font(F.semi).fontSize(7.5).fillColor(C.tit).text("04  ·  ACTIVATION ROADMAP", M + 20, s4Y + 15, { characterSpacing: 1.1 });
+      doc.font(F.bold).fontSize(14).fillColor(C.ink).text("Live in 3 Simple Steps — Zero Waiting", M + 20, s4Y + 28);
+
+      const steps = [
+        ["STEP 01 · TODAY",   "Confirm via Razorpay",  "Complete the one-time payment securely via UPI, Card, or NetBanking using the Razorpay link below."],
+        ["STEP 02 · INSTANT", "Sub-Account Handover",  "Your private GoHighLevel sub-account is provisioned with our Master Snapshot & credentials sent immediately."],
+        ["STEP 03 · 20 MINS", "Plug In & Go Live",     "Fill in your business details, connect WhatsApp, Calendar & Meta Ads using our guided course, and launch."]
+      ];
+      const stGap = 10, stCardW = (CW - 40 - stGap * 2) / 3, stCardH = 84;
+      steps.forEach(([num, title, desc], i) => {
+        const sx = M + 20 + i * (stCardW + stGap);
+        const sy = s4Y + 54;
+        doc.roundedRect(sx, sy, stCardW, stCardH, 10).fill(C.inner);
+        doc.roundedRect(sx, sy, stCardW, stCardH, 10).lineWidth(0.6).strokeColor(C.border).stroke();
+        doc.font(F.semi).fontSize(7).fillColor(C.tit).text(num, sx + 11, sy + 10, { characterSpacing: 0.7 });
+        doc.font(F.semi).fontSize(9.2).fillColor(C.ink).text(title, sx + 11, sy + 22, { width: stCardW - 22 });
+        doc.font(F.reg).fontSize(7.4).fillColor(C.sec).text(desc, sx + 11, sy + 37, { width: stCardW - 22, lineGap: 1.4 });
+      });
+
+      // SECTION 05: INVESTMENT & OFFICIAL RAZORPAY CHECKOUT PANEL
+      const s5Y = 538, s5H = 248;
+      doc.roundedRect(M, s5Y, CW, s5H, 16).fill(C.cardTop);
+      doc.roundedRect(M, s5Y, CW, s5H, 16).lineWidth(1.1).strokeColor(C.titBdr).stroke();
+
+      // Left column: Price & Bullets
+      const lX = M + 22, lW = 248;
+      doc.font(F.semi).fontSize(8).fillColor(C.tit).text("ONE-TIME LIFETIME INVESTMENT", lX, s5Y + 22, { characterSpacing: 1.1 });
+      doc.font(F.bold).fontSize(31).fillColor(C.ink).text(cur(opts.price), lX, s5Y + 38);
+      doc.font(F.semi).fontSize(8.5).fillColor(C.emerald).text(cur("ONE-TIME  ·  ₹0/MO PLATFORM RENT"), lX, s5Y + 76, { characterSpacing: 0.5 });
+
+      doc.font(F.reg).fontSize(8.6).fillColor(C.sec)
+        .text("Includes your private GoHighLevel sub-account, pre-loaded Snapshots, 28-video onboarding course, unlimited users, and priority WhatsApp support.", lX, s5Y + 96, { width: lW, lineGap: 2 });
+
+      const bullets = [
+        "Instant sub-account credentials upon confirmation",
+        "100% private data & full admin ownership",
+        "Official Razorpay payment receipt issued automatically"
+      ];
+      bullets.forEach((b, i) => {
+        const by = s5Y + 156 + i * 24;
+        drawCheckDot(doc, lX + 7, by + 5);
+        doc.font(F.semi).fontSize(8.3).fillColor(C.ink).text(b, lX + 20, by, { width: lW - 20 });
+      });
+
+      // Right column: Clickable Razorpay Checkout Card
+      const rX = M + CW - 228, rY = s5Y + 21, rW = 206, rH = 206;
+      doc.roundedRect(rX, rY, rW, rH, 13).fill(C.inner);
+      doc.roundedRect(rX, rY, rW, rH, 13).lineWidth(0.9).strokeColor(C.titBdr).stroke();
+
+      doc.font(F.semi).fontSize(7.5).fillColor(C.tit)
+        .text("OFFICIAL RAZORPAY CHECKOUT", rX + 12, rY + 20, { width: rW - 24, align: "center", characterSpacing: 1.0 });
+
+      // Clickable Ceramic White CTA Button + Crisp Vector Arrow (zero missing glyphs!)
+      const btnX = rX + 14, btnY = rY + 46, btnW = rW - 28, btnH = 40;
+      doc.roundedRect(btnX, btnY, btnW, btnH, 20).fill(C.pearl);
+      const ctaLabel = cur(`Pay ${opts.price} via Razorpay`);
+      doc.font(F.bold).fontSize(9.8).fillColor(C.pearlInk);
+      const txtW = doc.widthOfString(ctaLabel);
+      const grpStartX = btnX + (btnW - (txtW + 14)) / 2;
+      doc.text(ctaLabel, grpStartX, btnY + 13, { lineBreak: false });
+      const ax = grpStartX + txtW + 5, ay = btnY + 20;
+      doc.save()
+        .moveTo(ax, ay).lineTo(ax + 8, ay)
+        .moveTo(ax + 5, ay - 3).lineTo(ax + 8.5, ay).lineTo(ax + 5, ay + 3)
+        .lineWidth(1.6).lineCap("round").lineJoin("round").strokeColor(C.pearlInk).stroke()
+        .restore();
+      doc.link(btnX, btnY, btnW, btnH, opts.payUrl);
+
+      doc.font(F.reg).fontSize(7.4).fillColor(C.muted)
+        .text("Click button above or direct link below:", rX + 12, rY + 98, { width: rW - 24, align: "center" });
+
+      // Clickable Direct URL Box
+      const uX = rX + 14, uY = rY + 114, uW = rW - 28, uH = 34;
+      doc.roundedRect(uX, uY, uW, uH, 8).fill(C.card);
+      doc.roundedRect(uX, uY, uW, uH, 8).lineWidth(0.6).strokeColor(C.titBdr).stroke();
+      doc.font(F.semi).fontSize(8.2).fillColor(C.titHi)
+        .text(opts.payUrl, uX + 8, uY + 11, { width: uW - 16, align: "center", underline: true, ellipsis: true, lineBreak: false });
+      doc.link(uX, uY, uW, uH, opts.payUrl);
+
+      doc.font(F.reg).fontSize(7.5).fillColor(C.sec)
+        .text("UPI  ·  Credit / Debit Cards  ·  NetBanking", rX + 10, rY + 162, { width: rW - 20, align: "center" });
+      doc.font(F.semi).fontSize(7.5).fillColor(C.emerald)
+        .text("100% Secured by Razorpay", rX + 10, rY + 177, { width: rW - 20, align: "center" });
+
+      // Page 2 Founder Footer
+      doc.font(F.reg).fontSize(8.3).fillColor(C.muted)
+        .text("Prepared by ", M + 4, H - 34, { continued: true })
+        .font(F.semi).fillColor(C.ink).text("M Yashas", { continued: true })
+        .font(F.reg).fillColor(C.muted).text("  ·  Founder, Turbo Leads CRM");
+
+      doc.font(F.semi).fontSize(8.3).fillColor(C.titHi)
+        .text("turboleadcrm.com  ·  app.turboleadcrm.com", W - M - 230, H - 34, { width: 226, align: "right" });
+      doc.link(W - M - 230, H - 38, 226, 16, "https://turboleadcrm.com");
+
+      doc.end();
+      return donePromise;
+    }
+
+    async function downloadProposalPdf(btnEl) {
+      const origHtml = btnEl ? btnEl.innerHTML : "";
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "Generating PDF…";
+      }
+      try {
+        const client = document.getElementById("outClient").textContent.trim() || "Client";
+        const biz    = document.getElementById("outBiz").textContent.trim() || "Private Sub-Account";
+        const price  = document.querySelector(".outPrice")?.textContent.trim() || "₹15,000";
+        const payUrl = document.getElementById("payCtaBtn")?.href || DEFAULT_PAY_URL;
+        const date   = document.getElementById("propDate")?.textContent.trim() || formatToday();
+
+        const blob = await generateProposalPdfBlob({ client, biz, price, payUrl, date });
+        const safeSlug = client.replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "Client";
+        const filename = `Turbo_Leads_CRM_Proposal_${safeSlug}.pdf`;
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+        if (btnEl) {
+          btnEl.textContent = "PDF Downloaded ✓";
+          setTimeout(() => { btnEl.innerHTML = origHtml; btnEl.disabled = false; }, 2400);
+        }
+      } catch (err) {
+        console.error("PDFKit export error:", err);
+        if (btnEl) { btnEl.innerHTML = origHtml; btnEl.disabled = false; }
+        alert("Could not generate PDFKit file (" + (err && err.message ? err.message : err) + "). Falling back to browser Print.");
+        window.print();
+      }
+    }
   </script>
 </body>
 </html>
