@@ -67,8 +67,8 @@
       --chart-4: #D97706;
     }
     body { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; font-size: 14px; }
-    input[type="date"] { color-scheme: dark; }
-    html.light input[type="date"] { color-scheme: light; }
+    input[type="date"], input[type="time"] { color-scheme: dark; }
+    html.light input[type="date"], html.light input[type="time"] { color-scheme: light; }
   </style>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -237,6 +237,78 @@
     }
     .fu-chip:hover { color: var(--foreground); border-color: color-mix(in srgb, var(--foreground) 22%, var(--border)); background: color-mix(in srgb, var(--foreground) 5%, transparent); }
     .fu-chip.done:hover { color: var(--success); border-color: color-mix(in srgb, var(--success) 55%, var(--border)); background: color-mix(in srgb, var(--success) 10%, transparent); }
+
+    /* Subtle Delete Action Button */
+    .btn-del {
+      width: 28px; height: 28px; padding: 0; border-radius: 8px;
+      background: transparent; color: var(--muted-foreground); border: 1px solid var(--border);
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease, transform 90ms ease;
+    }
+    .btn-del:hover {
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 55%, var(--border));
+      background: color-mix(in srgb, var(--error) 11%, transparent);
+    }
+    .btn-del:active { transform: scale(0.94); }
+    .btn-del-text {
+      height: 34px; padding: 0 13px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      background: color-mix(in srgb, var(--error) 10%, transparent); color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 35%, transparent);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+    .btn-del-text:hover { background: color-mix(in srgb, var(--error) 18%, transparent); border-color: color-mix(in srgb, var(--error) 60%, transparent); }
+
+    /* Dedicated Meetings Agenda UI */
+    .meet-day-hdr {
+      padding: 11px 22px; background: var(--background);
+      border-top: 1px solid var(--border); border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .meet-row {
+      padding: 14px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+      transition: background 120ms ease;
+    }
+    .meet-row:last-child { border-bottom: none; }
+    .meet-row:hover { background: color-mix(in srgb, var(--foreground) 2.5%, transparent); }
+    .meet-date-box {
+      width: 64px; padding: 7px 6px; border-radius: 11px; text-align: center; flex-shrink: 0;
+      background: var(--background); border: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    }
+    .meet-date-box.is-today {
+      border-color: color-mix(in srgb, var(--warning) 60%, var(--border));
+      background: color-mix(in srgb, var(--warning) 9%, var(--background));
+    }
+    .meet-date-box.is-upcoming {
+      border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+      background: color-mix(in srgb, var(--primary) 8%, var(--background));
+    }
+    .meet-date-box.is-done {
+      border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+      background: color-mix(in srgb, var(--success) 8%, var(--background));
+    }
+    .outcome-seg {
+      display: inline-flex; align-items: center; padding: 2px; border-radius: 9px;
+      background: var(--background); border: 1px solid var(--border); gap: 2px;
+    }
+    .outcome-btn {
+      padding: 4px 9px; border-radius: 7px; font-size: 11.5px; font-weight: 550; border: none;
+      background: transparent; color: var(--muted-foreground); cursor: pointer; white-space: nowrap;
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .outcome-btn:hover { color: var(--foreground); }
+    .outcome-btn.act-pend { background: color-mix(in srgb, var(--foreground) 10%, transparent); color: var(--foreground); }
+    .outcome-btn.act-yes  { background: color-mix(in srgb, var(--success) 18%, transparent); color: var(--success); font-weight: 650; }
+    .outcome-btn.act-no   { background: color-mix(in srgb, var(--error) 18%, transparent); color: var(--error); font-weight: 650; }
+    .inline-time {
+      background: var(--background); color: var(--foreground); border: 1px solid var(--border);
+      border-radius: 8px; padding: 4px 7px; font-size: 12px; font-weight: 500; cursor: pointer;
+      width: 102px; transition: border-color 140ms ease;
+    }
+    .inline-time:focus { outline: none; border-color: var(--primary); }
 
     /* Hairline 1px Metric Grids */
     .kpi-grid-4 {
@@ -586,6 +658,14 @@
           <span id="navBadgeFollowups" class="mono" style="font-size:12px; color:var(--muted-foreground);">0</span>
         </button>
 
+        <button data-nav="meetings" onclick="setView('meetings')" class="nav-btn">
+          <span style="display:flex; align-items:center; gap:10px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg>
+            Meetings
+          </span>
+          <span id="navBadgeMeetings" class="mono" style="font-size:12px; color:var(--muted-foreground);">0</span>
+        </button>
+
         <button data-nav="clients" onclick="setView('clients')" class="nav-btn">
           <span style="display:flex; align-items:center; gap:10px;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
@@ -712,6 +792,7 @@
           <button data-nav-m="daily" onclick="setView('daily')" class="utab" style="margin-right:14px;">Daily Log</button>
           <button data-nav-m="leads" onclick="setView('leads')" class="utab" style="margin-right:14px;">Leads</button>
           <button data-nav-m="followups" onclick="setView('followups')" class="utab" style="margin-right:14px;">Follow-Ups</button>
+          <button data-nav-m="meetings" onclick="setView('meetings')" class="utab" style="margin-right:14px;">Meetings</button>
           <button data-nav-m="clients" onclick="setView('clients')" class="utab" style="margin-right:14px;">Clients</button>
           <button data-nav-m="payments" onclick="setView('payments')" class="utab" style="margin-right:0;">Payments</button>
         </div>
@@ -918,6 +999,23 @@
           </div>
         </section>
 
+        <!-- ==================== VIEW 3C: MEETINGS BOOKED ==================== -->
+        <section id="view-meetings" style="display:none;">
+          <div style="display:flex; flex-direction:column; gap:20px;">
+            <div id="meetingsSummary" class="kpi-grid-4"></div>
+
+            <div class="panel panel-flush">
+              <div style="padding:0 22px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+                <div id="meetingFilterTabs" style="display:flex; align-items:center; overflow-x:auto;"></div>
+                <div style="display:flex; align-items:center; gap:8px; padding:10px 0;">
+                  <input id="meetingSearch" type="text" placeholder="Search name, phone, creative, notes..." oninput="renderMeetingsView()" class="inp" style="width:230px;" />
+                </div>
+              </div>
+              <div id="meetingsContainer" style="width:100%;"></div>
+            </div>
+          </div>
+        </section>
+
         <!-- ==================== VIEW 4: ACTIVE CLIENTS ==================== -->
         <section id="view-clients" style="display:none;">
           <div style="display:flex; flex-direction:column; gap:20px;">
@@ -1004,6 +1102,27 @@
       <div style="padding:14px; border-radius:12px; background:var(--background); border:1px solid var(--border); font-size:12px; color:var(--muted-foreground); line-height:1.55;">
         <div style="font-weight:600; color:var(--foreground); margin-bottom:4px;">Zero-Sheet Verified Sync (v3)</div>
         Meta Ads pull every 15 minutes + automatically on load, Razorpay payments capture in real time, and every Booked / Showed / Lead / 5-Star Review edit is verified directly against your Google Sheet before confirming.
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DELETE CONFIRMATION MODAL ==================== -->
+  <div id="confirmDeleteModal" class="overlay" style="align-items:center; justify-content:center; padding:16px;" onclick="if(event.target===this) closeModal('confirmDeleteModal')">
+    <div class="panel" style="max-width:420px; width:100%; padding:24px; display:flex; flex-direction:column; gap:16px;">
+      <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+        <div>
+          <div id="delModalTitle" style="font-size:15px; font-weight:650; color:var(--foreground);">Delete Record?</div>
+          <div id="delModalSub" style="font-size:12.5px; color:var(--muted-foreground); margin-top:5px; line-height:1.5;"></div>
+        </div>
+        <button onclick="closeModal('confirmDeleteModal')" class="btn-ghost" style="width:28px; height:28px; padding:0; font-size:16px;">×</button>
+      </div>
+      <label id="delDailyCheckWrap" style="display:none; align-items:center; gap:8px; font-size:12px; color:var(--muted-foreground); padding:10px 12px; border-radius:10px; background:var(--background); border:1px solid var(--border); cursor:pointer;">
+        <input id="delDailyCheck" type="checkbox" checked />
+        <span id="delDailyCheckLbl">Also deduct this payment from Daily Log cash &amp; closed count</span>
+      </label>
+      <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:4px;">
+        <button onclick="closeModal('confirmDeleteModal')" class="btn-ghost" style="height:34px;">Cancel</button>
+        <button id="delConfirmBtn" onclick="executePendingDelete()" class="btn-del-text" style="height:34px;">Delete Permanently</button>
       </div>
     </div>
   </div>
@@ -1118,6 +1237,7 @@ const state = {
   inspectDay: isoDay(0),
   leadFilter: "all",
   followupFilter: "scheduled",
+  meetingFilter: "all",
   data: safeLoadData()
 };
 
@@ -1152,7 +1272,63 @@ const fmtInt  = n => Math.round(Number(n || 0)).toLocaleString("en-IN");
 const fmtPct  = n => (Number(n || 0) * 100).toFixed(1) + "%";
 const fmtRoas = n => Number(n || 0).toFixed(2) + "x";
 const isIsoDate = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || "").trim());
+const isSummaryRow = name => {
+  const u = String(name || "").trim().toUpperCase();
+  return !u || u.startsWith("TOTAL") || u.includes("TOTAL COLLECTED") || u === "AVG";
+};
 const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+const TRASH_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+
+function parseZoomSlot(raw) {
+  const s = String(raw || "").trim();
+  if (!s || /^done$/i.test(s)) return { date: "", time: "", label: s };
+  let date = "", time = "";
+  const isoM = s.match(/(\d{4}-\d{2}-\d{2})/);
+  if (isoM) date = isoM[1];
+  const t24 = s.match(/\b(\d{1,2}):(\d{2})\s*(AM|PM)?\b/i);
+  if (t24) {
+    let h = parseInt(t24[1], 10);
+    const m = t24[2];
+    const ap = (t24[3] || "").toUpperCase();
+    if (ap === "PM" && h < 12) h += 12;
+    if (ap === "AM" && h === 12) h = 0;
+    if (h >= 0 && h <= 23) time = `${String(h).padStart(2, "0")}:${m}`;
+  } else {
+    const tSimple = s.match(/\b(\d{1,2})\s*(AM|PM)\b/i);
+    if (tSimple) {
+      let h = parseInt(tSimple[1], 10);
+      const ap = tSimple[2].toUpperCase();
+      if (ap === "PM" && h < 12) h += 12;
+      if (ap === "AM" && h === 12) h = 0;
+      time = `${String(h).padStart(2, "0")}:00`;
+    }
+  }
+  return { date, time, label: s };
+}
+
+function formatZoomSlot(dateIso, time24) {
+  const d = isIsoDate(dateIso) ? dateIso : "";
+  const t = String(time24 || "").trim();
+  if (d && t) return `${d} · ${t}`;
+  if (d) return d;
+  return t;
+}
+
+function fmtPrettyTime(time24) {
+  const m = String(time24 || "").match(/^(\d{2}):(\d{2})$/);
+  if (!m) return time24 || "Time TBD";
+  let h = parseInt(m[1], 10);
+  const ap = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return `${h}:${m[2]} ${ap}`;
+}
+
+function fmtWeekdayDate(iso) {
+  if (!isIsoDate(iso)) return "Date Not Set";
+  const [y, mo, da] = iso.split("-").map(Number);
+  const d = new Date(y, mo - 1, da);
+  return d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+}
 
 function fmtCompactINR(n) {
   const raw = Number(n || 0);
@@ -1291,17 +1467,18 @@ function syncMeetingsDebounced(dayObj) {
 // NAVIGATION & DATE FILTERING
 // ============================================================================
 const VIEW_META = {
-  overview:  { title: "Overview",       action: "Log Day" },
-  daily:     { title: "Daily Log",      action: "Add Day" },
-  leads:     { title: "Leads",          action: "Add Lead" },
-  followups: { title: "Follow-Ups",     action: "Add Lead" },
-  clients:   { title: "Active Clients", action: "Add Client" },
-  payments:  { title: "Payments",       action: "Record Payment" }
+  overview:  { title: "Overview",        action: "Log Day" },
+  daily:     { title: "Daily Log",       action: "Add Day" },
+  leads:     { title: "Leads",           action: "Add Lead" },
+  followups: { title: "Follow-Ups",      action: "Add Lead" },
+  meetings:  { title: "Meetings Booked", action: "Book Meeting" },
+  clients:   { title: "Active Clients",  action: "Add Client" },
+  payments:  { title: "Payments",        action: "Record Payment" }
 };
 
 function setView(v) {
   state.view = v;
-  ["overview", "daily", "leads", "followups", "clients", "payments"].forEach(id => {
+  ["overview", "daily", "leads", "followups", "meetings", "clients", "payments"].forEach(id => {
     const el = document.getElementById("view-" + id);
     if (!el) return;
     if (id === v) {
@@ -1320,7 +1497,8 @@ function setView(v) {
 }
 
 function triggerPrimaryAction() {
-  if (state.view === "leads" || state.view === "followups") openLeadDrawer(null);
+  if (state.view === "meetings") openLeadDrawer(null, { status: "Zoom Booked", zoomTime: formatZoomSlot(isoDay(0), "17:00") });
+  else if (state.view === "leads" || state.view === "followups") openLeadDrawer(null);
   else if (state.view === "clients" || state.view === "payments") openClientDrawer(null);
   else openDayDrawer(state.inspectDay || isoDay(0));
 }
@@ -1366,8 +1544,8 @@ function inRange(dt) {
 
 function getFiltered() {
   const daily   = (state.data.daily || []).filter(r => isIsoDate(r.date) && inRange(r.date)).sort((a, b) => a.date.localeCompare(b.date));
-  const leads   = (state.data.leads || []).filter(r => inRange(r.date));
-  const clients = (state.data.clients || []).filter(r => inRange(r.date));
+  const leads   = (state.data.leads || []).filter(r => !isSummaryRow(r.name) && inRange(r.date));
+  const clients = (state.data.clients || []).filter(r => !isSummaryRow(r.name) && inRange(r.date));
   return { daily, leads, clients };
 }
 
@@ -2375,7 +2553,7 @@ function renderLeadsView() {
   const curB = LEAD_BUCKETS.find(b => b.id === state.leadFilter) || LEAD_BUCKETS[0];
   const rows = state.data.leads
     .map((l, idx) => ({ l, idx }))
-    .filter(({ l }) => inRange(l.date))
+    .filter(({ l }) => !isSummaryRow(l.name) && inRange(l.date))
     .filter(({ l }) => curB.match(l.status))
     .filter(({ l }) => !srcF || l.source === srcF)
     .filter(({ l }) => !q || `${l.name} ${l.phone} ${l.source} ${l.notes} ${l.ghl}`.toLowerCase().includes(q))
@@ -2429,11 +2607,12 @@ function renderLeadsView() {
                 <input type="date" value="${esc(fu)}" onchange="inlineUpdateLead(${idx},'followUp',this.value)" class="inline-date mono ${fuCls}" title="Syncs straight to Next Follow-Up (Column I) in Google Sheets" />
               </td>
               <td class="mono" style="text-align:right; font-weight:550;">${fmtINR(l.value)}</td>
-              <td onclick="openLeadDrawer(${idx})" style="color:var(--muted-foreground); max-width:140px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;" title="${esc((l.zoomTime ? l.zoomTime + ' · ' : '') + (l.notes || ''))}">${l.zoomTime ? esc(l.zoomTime) + " · " : ""}${esc(l.notes || "—")}</td>
+              <td onclick="openLeadDrawer(${idx})" style="color:var(--muted-foreground); max-width:125px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;" title="${esc((l.zoomTime ? l.zoomTime + ' · ' : '') + (l.notes || ''))}">${l.zoomTime ? esc(l.zoomTime) + " · " : ""}${esc(l.notes || "—")}</td>
               <td style="text-align:right; white-space:nowrap;">
-                <div style="display:inline-flex; align-items:center; gap:6px;">
-                  ${wa ? `<a href="${wa}" target="_blank" rel="noopener" class="pill-btn tint-ok" style="text-decoration:none; border-radius:8px; padding:5px 10px;">WA</a>` : ""}
-                  <button onclick="openLeadDrawer(${idx})" class="btn-ghost" style="height:28px;">Edit</button>
+                <div style="display:inline-flex; align-items:center; gap:5px;">
+                  ${wa ? `<a href="${wa}" target="_blank" rel="noopener" class="pill-btn tint-ok" style="text-decoration:none; border-radius:8px; padding:5px 9px;">WA</a>` : ""}
+                  <button onclick="openLeadDrawer(${idx})" class="btn-ghost" style="height:28px; padding:0 9px;">Edit</button>
+                  <button onclick="confirmDeleteLead(${idx})" class="btn-del" title="Delete lead">${TRASH_SVG}</button>
                 </div>
               </td>
             </tr>`;
@@ -2600,9 +2779,10 @@ function renderFollowupGroup(title, dotColor, items, isUnscheduled) {
                   </td>
                   <td onclick="openLeadDrawer(${idx})" style="color:var(--muted-foreground); max-width:145px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;" title="${esc((l.zoomTime ? l.zoomTime + ' · ' : '') + (l.notes || ''))}">${l.zoomTime ? esc(l.zoomTime) + " · " : ""}${esc(l.notes || "—")}</td>
                   <td style="text-align:right; white-space:nowrap;">
-                    <div style="display:inline-flex; align-items:center; gap:6px;">
-                      ${wa ? `<a href="${wa}" target="_blank" rel="noopener" class="pill-btn tint-ok" style="text-decoration:none; border-radius:8px; padding:5px 10px;">WA</a>` : ""}
-                      <button onclick="openLeadDrawer(${idx})" class="btn-ghost" style="height:28px;">Edit</button>
+                    <div style="display:inline-flex; align-items:center; gap:5px;">
+                      ${wa ? `<a href="${wa}" target="_blank" rel="noopener" class="pill-btn tint-ok" style="text-decoration:none; border-radius:8px; padding:5px 9px;">WA</a>` : ""}
+                      <button onclick="openLeadDrawer(${idx})" class="btn-ghost" style="height:28px; padding:0 9px;">Edit</button>
+                      <button onclick="confirmDeleteLead(${idx})" class="btn-del" title="Delete lead">${TRASH_SVG}</button>
                     </div>
                   </td>
                 </tr>`;
@@ -2689,6 +2869,290 @@ function renderFollowupsView() {
 }
 
 // ============================================================================
+// MEETINGS BOOKED VIEW (EXACT MEETING DATE AGENDA + 1-CLICK OUTCOMES)
+// ============================================================================
+const MEETING_TABS = [
+  { id: "all",      label: "All Booked" },
+  { id: "today",    label: "Today" },
+  { id: "upcoming", label: "Upcoming" },
+  { id: "showed",   label: "Showed ✓" },
+  { id: "noshow",   label: "No-Show" }
+];
+
+function setMeetingFilter(id) { state.meetingFilter = id; renderMeetingsView(); }
+
+function getMeetingItems() {
+  const today = isoDay(0);
+  const items = [];
+  (state.data.leads || []).forEach((l, idx) => {
+    if (!l || isSummaryRow(l.name)) return;
+    const slot = parseZoomSlot(l.zoomTime);
+    const hasMeeting = l.status === "Zoom Booked" || l.showed === "Yes" || l.showed === "No-Show" || Boolean(slot.date || slot.time);
+    if (!hasMeeting) return;
+    const mDate = slot.date || (isIsoDate(l.date) ? l.date : "");
+    const hasExplicitDate = Boolean(slot.date);
+    let bucket = "upcoming";
+    if (l.showed === "Yes") bucket = "showed";
+    else if (l.showed === "No-Show") bucket = "noshow";
+    else if (mDate === today) bucket = "today";
+    else if (mDate && mDate < today) bucket = "past_pending";
+    else bucket = "upcoming";
+    items.push({ l, idx, slot, mDate, hasExplicitDate, mTime: slot.time, bucket });
+  });
+  return items;
+}
+
+function updateMeetingSlot(idx, newDate, newTime) {
+  const l = state.data.leads[idx];
+  if (!l) return;
+  const cur = parseZoomSlot(l.zoomTime);
+  const d = newDate !== null ? newDate : (cur.date || (isIsoDate(l.date) ? l.date : isoDay(0)));
+  const t = newTime !== null ? newTime : cur.time;
+  const formatted = formatZoomSlot(d, t);
+  const oldN = l.name, oldP = l.phone;
+  l.zoomTime = formatted;
+  saveLocal(); renderAll();
+  postToSheet({
+    action: "update_lead",
+    row: l.row,
+    matchName: oldN,
+    matchPhone: oldP,
+    fields: { zoomTime: formatted }
+  }, `Meeting updated for ${l.name}`);
+}
+
+function setMeetingOutcome(idx, outcome) {
+  const l = state.data.leads[idx];
+  if (!l || l.showed === outcome) return;
+  inlineUpdateLead(idx, "showed", outcome);
+}
+
+function renderMeetingsView() {
+  const today = isoDay(0);
+  const tmrw = addDaysIso(today, 1);
+  const allM = getMeetingItems();
+  const q = (document.getElementById("meetingSearch")?.value || "").toLowerCase();
+
+  const todayList    = allM.filter(m => m.mDate === today && m.l.showed === "Pending");
+  const upcomingList = allM.filter(m => m.l.showed === "Pending" && (!m.mDate || m.mDate >= today));
+  const showedList   = allM.filter(m => m.l.showed === "Yes");
+  const noShowList   = allM.filter(m => m.l.showed === "No-Show");
+  const completedCnt = showedList.length + noShowList.length;
+  const showRate     = completedCnt ? showedList.length / completedCnt : 0;
+
+  const nextUpcoming = [...upcomingList].filter(m => m.mDate).sort((a, b) => `${a.mDate} ${a.mTime}`.localeCompare(`${b.mDate} ${b.mTime}`))[0];
+
+  document.getElementById("meetingsSummary").innerHTML = `
+    <div class="kpi-cell" onclick="setMeetingFilter('today')" style="cursor:pointer;">
+      <div style="font-size:12px; color:var(--muted-foreground);">Today's Calls</div>
+      <div class="tnum" style="font-size:26px; font-weight:700; letter-spacing:-0.03em; color:${todayList.length ? 'var(--warning)' : 'var(--foreground)'}; margin:8px 0 4px;">${fmtInt(todayList.length)}</div>
+      <div style="font-size:12px; color:var(--muted-foreground);">${todayList.length ? fmtShortDate(today) + " · ready for Zoom" : "No pending calls today"}</div>
+    </div>
+    <div class="kpi-cell" onclick="setMeetingFilter('upcoming')" style="cursor:pointer;">
+      <div style="font-size:12px; color:var(--muted-foreground);">Upcoming Booked</div>
+      <div class="tnum" style="font-size:26px; font-weight:700; letter-spacing:-0.03em; margin:8px 0 4px;">${fmtInt(upcomingList.length)}</div>
+      <div class="mono" style="font-size:12px; color:var(--muted-foreground);">${nextUpcoming ? "Next: " + fmtShortDate(nextUpcoming.mDate) + (nextUpcoming.mTime ? " · " + fmtPrettyTime(nextUpcoming.mTime) : "") : "Book via + Book Meeting"}</div>
+    </div>
+    <div class="kpi-cell" onclick="setMeetingFilter('showed')" style="cursor:pointer;">
+      <div style="font-size:12px; color:var(--muted-foreground);">Show-Up Rate</div>
+      <div class="tnum" style="font-size:26px; font-weight:700; letter-spacing:-0.03em; color:${showRate >= 0.6 ? 'var(--success)' : 'var(--foreground)'}; margin:8px 0 4px;">${completedCnt ? fmtPct(showRate) : "—"}</div>
+      <div class="mono" style="font-size:12px; color:var(--muted-foreground);">${showedList.length} showed / ${completedCnt} completed</div>
+    </div>
+    <div class="kpi-cell" onclick="setMeetingFilter('noshow')" style="cursor:pointer;">
+      <div style="font-size:12px; color:var(--muted-foreground);">No-Shows</div>
+      <div class="tnum" style="font-size:26px; font-weight:700; letter-spacing:-0.03em; color:${noShowList.length ? 'var(--error)' : 'var(--foreground)'}; margin:8px 0 4px;">${fmtInt(noShowList.length)}</div>
+      <div style="font-size:12px; color:var(--muted-foreground);">${noShowList.length ? "Click to reschedule via WA" : "Zero no-shows"}</div>
+    </div>
+  `;
+
+  const counts = {
+    all: allM.length,
+    today: todayList.length,
+    upcoming: upcomingList.length,
+    showed: showedList.length,
+    noshow: noShowList.length
+  };
+  document.getElementById("meetingFilterTabs").innerHTML = MEETING_TABS.map(t => `
+    <button onclick="setMeetingFilter('${t.id}')" class="utab ${state.meetingFilter === t.id ? 'active' : ''}">
+      ${t.label}
+      <span class="mono" style="font-size:12px; color:${t.id === 'today' && counts.today ? 'var(--warning)' : t.id === 'noshow' && counts.noshow ? 'var(--error)' : 'var(--muted-foreground)'};">${counts[t.id]}</span>
+    </button>
+  `).join("");
+
+  let filtered = allM;
+  if (state.meetingFilter === "today")    filtered = todayList;
+  if (state.meetingFilter === "upcoming") filtered = upcomingList;
+  if (state.meetingFilter === "showed")   filtered = showedList;
+  if (state.meetingFilter === "noshow")   filtered = noShowList;
+  if (q) filtered = filtered.filter(({ l, mDate }) => `${l.name} ${l.phone} ${l.source} ${l.notes} ${l.zoomTime} ${mDate}`.toLowerCase().includes(q));
+
+  // Group chronologically by exact meeting date (Today -> Future asc -> Past desc -> Unscheduled)
+  const dateMap = new Map();
+  filtered.forEach(m => {
+    const key = m.mDate || "UNSET";
+    if (!dateMap.has(key)) dateMap.set(key, []);
+    dateMap.get(key).push(m);
+  });
+
+  const sortedKeys = [...dateMap.keys()].sort((a, b) => {
+    if (a === "UNSET") return 1;
+    if (b === "UNSET") return -1;
+    const aFut = a >= today, bFut = b >= today;
+    if (aFut && bFut) return a.localeCompare(b);
+    if (aFut && !bFut) return -1;
+    if (!aFut && bFut) return 1;
+    return b.localeCompare(a);
+  });
+
+  const html = sortedKeys.map(dateKey => {
+    const grp = dateMap.get(dateKey).sort((a, b) => String(a.mTime || "99:99").localeCompare(String(b.mTime || "99:99")));
+    const isToday = dateKey === today;
+    const isTmrw  = dateKey === tmrw;
+    const isPast  = dateKey !== "UNSET" && dateKey < today;
+    const dotCol  = isToday ? "var(--warning)" : isTmrw || (!isPast && dateKey !== "UNSET") ? "var(--primary)" : isPast ? "var(--success)" : "var(--muted-foreground)";
+    const hdrLabel = dateKey === "UNSET"
+      ? "Date Not Set Yet"
+      : (isToday ? "TODAY · " : isTmrw ? "TOMORROW · " : "") + fmtWeekdayDate(dateKey);
+
+    return `
+      <div>
+        <div class="meet-day-hdr">
+          <div style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:650; letter-spacing:0.01em;">
+            <span style="width:7px; height:7px; border-radius:99px; background:${dotCol};"></span>
+            <span>${hdrLabel}</span>
+            <span class="mono" style="color:var(--muted-foreground); font-weight:500;">${grp.length} call${grp.length === 1 ? "" : "s"}</span>
+          </div>
+          <span style="font-size:11px; color:var(--muted-foreground);">Change date, time, or attendance — syncs straight to Sheet</span>
+        </div>
+        <div>
+          ${grp.map(({ l, idx, mDate, mTime, hasExplicitDate }) => {
+            const wa = waLink(l.phone);
+            const parts = isIsoDate(mDate) ? fmtShortDate(mDate).split(" ") : ["TBD", ""];
+            const boxCls = l.showed === "Yes" ? "is-done" : isToday ? "is-today" : (!isPast && mDate) ? "is-upcoming" : "";
+            return `
+              <div class="meet-row">
+                <div style="display:flex; align-items:center; gap:14px; min-width:250px; flex:1.2;">
+                  <div class="meet-date-box ${boxCls}">
+                    <span class="mono" style="font-size:15px; font-weight:700; line-height:1.05; color:${isToday ? 'var(--warning)' : l.showed === 'Yes' ? 'var(--success)' : 'var(--foreground)'};">${parts[0]}</span>
+                    <span style="font-size:10.5px; font-weight:600; text-transform:uppercase; color:var(--muted-foreground);">${parts[1] || "Date"}</span>
+                    <span class="mono" style="font-size:10px; color:var(--foreground); margin-top:2px;">${mTime ? fmtPrettyTime(mTime) : "No time"}</span>
+                  </div>
+                  <div onclick="openLeadDrawer(${idx})" style="display:flex; align-items:center; gap:10px; cursor:pointer; min-width:0;">
+                    ${avatarHtml(l.name)}
+                    <div style="min-width:0;">
+                      <div style="font-size:13.5px; font-weight:650; display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                        <span>${esc(l.name)}</span>
+                        <span class="mono" style="font-size:11.5px; font-weight:500; color:var(--muted-foreground);">${fmtINR(l.value)}</span>
+                        ${!hasExplicitDate ? `<span class="pill-btn tint-warn" style="padding:1px 7px; font-size:10.5px; cursor:default;">Confirm date</span>` : ""}
+                      </div>
+                      <div class="mono" style="font-size:11.5px; color:var(--muted-foreground); margin-top:2px;">${esc(l.phone || "No phone")} · ${esc(l.source || "Direct")}</div>
+                      ${l.notes ? `<div style="font-size:11.5px; color:var(--muted-foreground); margin-top:3px; max-width:340px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${esc(l.notes)}">${esc(l.notes)}</div>` : ""}
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <input type="date" value="${esc(mDate)}" onchange="updateMeetingSlot(${idx}, this.value, null)" class="inline-date mono" title="Meeting date (saves to Sheet Column J)" />
+                  <input type="time" value="${esc(mTime)}" onchange="updateMeetingSlot(${idx}, null, this.value)" class="inline-time mono" title="Meeting time (saves to Sheet Column J)" />
+
+                  <div class="outcome-seg" title="Attendance outcome">
+                    <button onclick="setMeetingOutcome(${idx}, 'Pending')" class="outcome-btn ${l.showed === 'Pending' ? 'act-pend' : ''}">Booked</button>
+                    <button onclick="setMeetingOutcome(${idx}, 'Yes')" class="outcome-btn ${l.showed === 'Yes' ? 'act-yes' : ''}">Showed ✓</button>
+                    <button onclick="setMeetingOutcome(${idx}, 'No-Show')" class="outcome-btn ${l.showed === 'No-Show' ? 'act-no' : ''}">No-Show</button>
+                  </div>
+
+                  <div style="display:inline-flex; align-items:center; gap:5px;">
+                    ${wa ? `<a href="${wa}" target="_blank" rel="noopener" class="pill-btn tint-ok" style="text-decoration:none; border-radius:8px; padding:5px 9px;">WA</a>` : ""}
+                    <button onclick="openLeadDrawer(${idx})" class="btn-ghost" style="height:28px; padding:0 9px;">Edit</button>
+                    <button onclick="confirmDeleteLead(${idx})" class="btn-del" title="Delete lead">${TRASH_SVG}</button>
+                  </div>
+                </div>
+              </div>`;
+          }).join("")}
+        </div>
+      </div>`;
+  }).join("");
+
+  document.getElementById("meetingsContainer").innerHTML = html || `
+    <div style="padding:54px 24px; text-align:center; color:var(--muted-foreground); font-size:13px;">
+      No meetings in this view yet. Click <b>+ Book Meeting</b> above or set any lead's stage to <b>Zoom Booked</b>.
+    </div>`;
+}
+
+// ============================================================================
+// SAFE DELETE CONFIRMATION ENGINE (LEADS, CLIENTS & PAYMENTS -> GOOGLE SHEETS)
+// ============================================================================
+let pendingDelete = null;
+
+function confirmDeleteLead(idx) {
+  const l = state.data.leads[idx];
+  if (!l) return;
+  pendingDelete = { kind: "lead", idx };
+  document.getElementById("delModalTitle").textContent = `Delete Lead "${l.name}"?`;
+  document.getElementById("delModalSub").textContent = `This permanently removes ${l.name} (${l.phone || "no phone"}) from your tracker and clears their row in Google Sheets.`;
+  document.getElementById("delDailyCheckWrap").style.display = "none";
+  openModal("confirmDeleteModal");
+}
+
+function confirmDeleteClient(idx) {
+  const c = state.data.clients[idx];
+  if (!c) return;
+  pendingDelete = { kind: "client", idx };
+  document.getElementById("delModalTitle").textContent = `Delete "${c.name}" (${fmtINR(c.amount)})?`;
+  document.getElementById("delModalSub").textContent = `This removes this ${fmtINR(c.amount)} record (${c.payId || c.phone || fmtShortDate(c.date)}) from Active Clients, Payments, and clears its row in Google Sheets.`;
+  const chkWrap = document.getElementById("delDailyCheckWrap");
+  const chkLbl  = document.getElementById("delDailyCheckLbl");
+  const chkBox  = document.getElementById("delDailyCheck");
+  chkWrap.style.display = c.amount > 0 ? "flex" : "none";
+  if (chkBox) chkBox.checked = true;
+  if (chkLbl) chkLbl.textContent = `Also deduct ${fmtINR(c.amount)} & -1 Closed from ${fmtShortDate(c.date)} Daily Log`;
+  openModal("confirmDeleteModal");
+}
+
+function executePendingDelete() {
+  if (!pendingDelete) return;
+  const { kind, idx } = pendingDelete;
+  pendingDelete = null;
+  closeModal("confirmDeleteModal");
+  closeDrawer();
+
+  if (kind === "lead") {
+    const l = state.data.leads[idx];
+    if (!l) return;
+    state.data.leads.splice(idx, 1);
+    saveLocal(); renderAll();
+    postToSheet({
+      action: "delete_lead",
+      row: l.row,
+      matchName: l.name,
+      matchPhone: l.phone
+    }, `Deleted ${l.name}`);
+  } else if (kind === "client") {
+    const c = state.data.clients[idx];
+    if (!c) return;
+    const decDaily = Boolean(document.getElementById("delDailyCheck")?.checked);
+    state.data.clients.splice(idx, 1);
+    if (decDaily && c.date && Number(c.amount || 0) > 0) {
+      const day = (state.data.daily || []).find(d => d.date === c.date);
+      if (day) {
+        day.closed = Math.max(0, Number(day.closed || 0) - 1);
+        day.cash   = Math.max(0, Number(day.cash || 0) - Number(c.amount || 0));
+      }
+    }
+    saveLocal(); renderAll();
+    postToSheet({
+      action: "delete_client",
+      row: c.row,
+      matchName: c.name,
+      payId: c.payId || "",
+      amount: c.amount,
+      phone: c.phone || "",
+      alsoDecrementDaily: decDaily
+    }, `Deleted ${c.name}`);
+  }
+}
+
+// ============================================================================
 // ACTIVE CLIENTS VIEW (NO SNAPSHOT/COURSE CLUTTER · 5-STAR REVIEW GIVEN)
 // ============================================================================
 function cycleClientReview(idx) {
@@ -2749,7 +3213,7 @@ function renderClientsView() {
 
   const rows = state.data.clients
     .map((c, idx) => ({ c, idx }))
-    .filter(({ c }) => inRange(c.date))
+    .filter(({ c }) => !isSummaryRow(c.name) && inRange(c.date))
     .filter(({ c }) => !rf || (rf === "given" ? c.review === "5-Star Received" : c.review !== "5-Star Received"))
     .filter(({ c }) => !q || `${c.name} ${c.business} ${c.email} ${c.phone} ${c.subAccount}`.toLowerCase().includes(q))
     .reverse();
@@ -2793,9 +3257,10 @@ function renderClientsView() {
                 <button onclick="cycleClientReview(${idx})" class="pill-btn ${rCls}" title="Click to toggle Not Yet / Requested / 5-Star Given">${reviewLabel(c.review)}</button>
               </td>
               <td style="text-align:right; white-space:nowrap;">
-                <div style="display:inline-flex; align-items:center; gap:6px;">
-                  ${wa ? `<a href="${wa}" target="_blank" rel="noopener" class="pill-btn tint-ok" style="text-decoration:none; border-radius:8px; padding:5px 10px;">WA</a>` : ""}
-                  <button onclick="openClientDrawer(${idx})" class="btn-ghost" style="height:28px;">Edit</button>
+                <div style="display:inline-flex; align-items:center; gap:5px;">
+                  ${wa ? `<a href="${wa}" target="_blank" rel="noopener" class="pill-btn tint-ok" style="text-decoration:none; border-radius:8px; padding:5px 9px;">WA</a>` : ""}
+                  <button onclick="openClientDrawer(${idx})" class="btn-ghost" style="height:28px; padding:0 9px;">Edit</button>
+                  <button onclick="confirmDeleteClient(${idx})" class="btn-del" title="Delete client">${TRASH_SVG}</button>
                 </div>
               </td>
             </tr>`;
@@ -2860,7 +3325,7 @@ function renderPaymentsView() {
   const q = (document.getElementById("paymentSearch")?.value || "").toLowerCase();
   const rows = state.data.clients
     .map((c, idx) => ({ c, idx, src: resolvePaymentSource(c) }))
-    .filter(({ c }) => inRange(c.date))
+    .filter(({ c }) => !isSummaryRow(c.name) && inRange(c.date))
     .filter(({ c, src }) => !q || `${c.name} ${c.business} ${c.payId} ${src.channel} ${src.ad}`.toLowerCase().includes(q))
     .sort((a, b) => String(b.c.date).localeCompare(String(a.c.date)));
 
@@ -2903,7 +3368,12 @@ function renderPaymentsView() {
               <td class="mono" style="text-align:right; font-weight:600;">${fmtINR(g)}</td>
               <td class="mono" style="text-align:right; color:var(--muted-foreground);">${fmtINR(f)}</td>
               <td class="mono" style="text-align:right; font-weight:650; color:var(--success);">${fmtINR(g - f)}</td>
-              <td style="text-align:right; white-space:nowrap;"><span class="pill-btn tint-ok" style="cursor:default;">Captured</span></td>
+              <td style="text-align:right; white-space:nowrap;">
+                <div style="display:inline-flex; align-items:center; gap:6px;">
+                  <span class="pill-btn tint-ok" style="cursor:default;">Captured</span>
+                  <button onclick="confirmDeleteClient(${idx})" class="btn-del" title="Delete payment record">${TRASH_SVG}</button>
+                </div>
+              </td>
             </tr>`;
         }).join("") : `<tr><td colspan="8" style="padding:44px; text-align:center; color:var(--muted-foreground);">No payments captured in this range yet.</td></tr>`}
       </tbody>
@@ -2991,18 +3461,27 @@ function saveDayDrawer(e) {
   postToSheet({ action: "log_day", ...row }, `Saved ${fmtShortDate(row.date)} to Sheet`);
 }
 
-function openLeadDrawer(idx) {
+function openLeadDrawer(idx, prefill) {
   const isNew = idx === null || idx === undefined;
   const l = isNew ? {
-    date: isoDay(0), name: "", phone: "", source: CREATIVES[0], ghl: GHL_OPTS[0],
-    status: "New WA Lead", value: Number(state.data.basePrice || 15000), showed: "Pending",
-    followUp: "", zoomTime: "", notes: ""
+    date: prefill?.date || isoDay(0),
+    name: prefill?.name || "",
+    phone: prefill?.phone || "",
+    source: prefill?.source || CREATIVES[0],
+    ghl: prefill?.ghl || GHL_OPTS[0],
+    status: prefill?.status || "New WA Lead",
+    value: prefill?.value !== undefined ? Number(prefill.value) : Number(state.data.basePrice || 15000),
+    showed: prefill?.showed || "Pending",
+    followUp: prefill?.followUp || "",
+    zoomTime: prefill?.zoomTime || "",
+    notes: prefill?.notes || ""
   } : state.data.leads[idx];
+  const zSlot = parseZoomSlot(l.zoomTime);
 
-  openDrawer(isNew ? "Add Lead" : l.name, isNew ? "Writes straight to Leads & Pipeline" : `${l.phone || "No phone"} · ${fmtShortDate(l.date)}`, `
+  openDrawer(isNew ? (prefill?.status === "Zoom Booked" ? "Book Meeting" : "Add Lead") : l.name, isNew ? "Writes straight to Leads & Pipeline" : `${l.phone || "No phone"} · ${fmtShortDate(l.date)}`, `
     <form onsubmit="saveLeadDrawer(event, ${isNew ? 'null' : idx})" style="display:flex; flex-direction:column; gap:14px; font-size:12px;">
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-        <label style="display:flex; flex-direction:column; gap:5px; color:var(--muted-foreground);">Date<input id="lDate" type="date" value="${l.date}" required class="inp mono" /></label>
+        <label style="display:flex; flex-direction:column; gap:5px; color:var(--muted-foreground);">Lead Date<input id="lDate" type="date" value="${l.date}" required class="inp mono" /></label>
         <label style="display:flex; flex-direction:column; gap:5px; color:var(--muted-foreground);">Deal Value (₹)<input id="lVal" type="number" value="${l.value}" class="inp mono" /></label>
       </div>
       <label style="display:flex; flex-direction:column; gap:5px; color:var(--muted-foreground);">Lead Name<input id="lName" type="text" value="${esc(l.name)}" required class="inp" /></label>
@@ -3016,14 +3495,18 @@ function openLeadDrawer(idx) {
         <label style="display:flex; flex-direction:column; gap:5px; color:var(--muted-foreground);">Showed Up<select id="lShow" class="sel">${SHOW_OPTS.map(s => `<option ${l.showed === s ? 'selected' : ''}>${s}</option>`).join("")}</select></label>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-        <label style="display:flex; flex-direction:column; gap:5px; color:var(--muted-foreground);">Zoom Time<input id="lZoom" type="text" value="${esc(l.zoomTime || "")}" placeholder="Today 5:00 PM" class="inp" /></label>
-        <label style="display:flex; flex-direction:column; gap:5px; color:var(--muted-foreground);">Next Follow-Up<input id="lFollow" type="date" value="${esc(l.followUp || "")}" class="inp mono" /></label>
+        <label style="display:flex; flex-direction:column; gap:5px; color:var(--muted-foreground);">Meeting Date<input id="lZoomDate" type="date" value="${esc(zSlot.date)}" class="inp mono" /></label>
+        <label style="display:flex; flex-direction:column; gap:5px; color:var(--muted-foreground);">Meeting Time<input id="lZoomTime" type="time" value="${esc(zSlot.time)}" class="inp mono" /></label>
       </div>
+      <label style="display:flex; flex-direction:column; gap:5px; color:var(--muted-foreground);">Next Follow-Up Date<input id="lFollow" type="date" value="${esc(l.followUp || "")}" class="inp mono" /></label>
       <label style="display:flex; flex-direction:column; gap:5px; color:var(--muted-foreground);">Call Notes<textarea id="lNotes" rows="3" class="txt">${esc(l.notes || "")}</textarea></label>
       ${!isNew && l.status !== "Closed Won" ? `<button type="button" onclick="convertLeadToClient(${idx})" class="pill-btn tint-ok" style="justify-content:center; padding:10px; border-radius:10px; font-weight:600;">Mark Closed Won &amp; Add Client →</button>` : ""}
-      <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:12px; border-top:1px solid var(--border);">
-        <button type="button" onclick="closeDrawer()" class="btn-ghost" style="height:34px;">Cancel</button>
-        <button type="submit" class="btn-pri">${isNew ? "Save Lead" : "Update Lead"}</button>
+      <div style="display:flex; justify-content:${isNew ? 'flex-end' : 'space-between'}; align-items:center; gap:8px; padding-top:12px; border-top:1px solid var(--border);">
+        ${!isNew ? `<button type="button" onclick="confirmDeleteLead(${idx})" class="btn-del-text">${TRASH_SVG} Delete Lead</button>` : ""}
+        <div style="display:flex; gap:8px;">
+          <button type="button" onclick="closeDrawer()" class="btn-ghost" style="height:34px;">Cancel</button>
+          <button type="submit" class="btn-pri">${isNew ? (prefill?.status === "Zoom Booked" ? "Save Meeting" : "Save Lead") : "Update Lead"}</button>
+        </div>
       </div>
     </form>
   `);
@@ -3031,6 +3514,8 @@ function openLeadDrawer(idx) {
 
 function saveLeadDrawer(e, idx) {
   e.preventDefault();
+  const zDate = document.getElementById("lZoomDate").value;
+  const zTime = document.getElementById("lZoomTime").value;
   const payload = {
     date: document.getElementById("lDate").value,
     name: document.getElementById("lName").value.trim(),
@@ -3040,7 +3525,7 @@ function saveLeadDrawer(e, idx) {
     status: document.getElementById("lStatus").value,
     value: Number(document.getElementById("lVal").value || 0),
     showed: document.getElementById("lShow").value,
-    zoomTime: document.getElementById("lZoom").value.trim(),
+    zoomTime: formatZoomSlot(zDate, zTime),
     followUp: document.getElementById("lFollow").value,
     notes: document.getElementById("lNotes").value.trim()
   };
@@ -3107,9 +3592,12 @@ function openClientDrawer(idxOrKey, prefill) {
         <label style="display:flex; flex-direction:column; gap:5px; color:var(--muted-foreground);">Channel / Notes<input id="cNotes" type="text" value="${esc(c.notes || "")}" class="inp" /></label>
       </div>
       ${isNew ? `<label style="display:flex; align-items:center; gap:8px; color:var(--muted-foreground); cursor:pointer;"><input id="cIncDaily" type="checkbox" checked /><span>Also add +1 Closed &amp; Cash to Daily Log for this date</span></label>` : ""}
-      <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:12px; border-top:1px solid var(--border);">
-        <button type="button" onclick="closeDrawer()" class="btn-ghost" style="height:34px;">Cancel</button>
-        <button type="submit" class="btn-pri">${isNew ? "Save Client" : "Update Client"}</button>
+      <div style="display:flex; justify-content:${isNew ? 'flex-end' : 'space-between'}; align-items:center; gap:8px; padding-top:12px; border-top:1px solid var(--border);">
+        ${!isNew ? `<button type="button" onclick="confirmDeleteClient(${idx})" class="btn-del-text">${TRASH_SVG} Delete Client</button>` : ""}
+        <div style="display:flex; gap:8px;">
+          <button type="button" onclick="closeDrawer()" class="btn-ghost" style="height:34px;">Cancel</button>
+          <button type="submit" class="btn-pri">${isNew ? "Save Client" : "Update Client"}</button>
+        </div>
       </div>
     </form>
   `);
@@ -3327,6 +3815,16 @@ function renderAll() {
     fuBadge.style.fontWeight = fuDueNow > 0 ? "700" : "500";
   }
 
+  const meetItems = getMeetingItems();
+  const meetToday = meetItems.filter(m => m.bucket === "today").length;
+  const meetUpcoming = meetItems.filter(m => m.l.showed === "Pending" && (!m.mDate || m.mDate >= isoDay(0))).length;
+  const meetBadge = document.getElementById("navBadgeMeetings");
+  if (meetBadge) {
+    meetBadge.textContent = meetUpcoming > 0 ? meetUpcoming : meetItems.length;
+    meetBadge.style.color = meetToday > 0 ? "var(--warning)" : "var(--muted-foreground)";
+    meetBadge.style.fontWeight = meetToday > 0 ? "700" : "500";
+  }
+
   document.getElementById("navBadgeDaily").textContent    = daily.length;
   document.getElementById("navBadgeLeads").textContent    = leads.length;
   document.getElementById("navBadgeClients").textContent  = clients.length;
@@ -3335,13 +3833,14 @@ function renderAll() {
   if (state.view === "overview")  renderOverview(daily, leads, clients);
   if (state.view === "daily")     { renderCheckinStrip(); renderDailyTable(); }
   if (state.view === "leads")     renderLeadsView();
+  if (state.view === "meetings")  renderMeetingsView();
   if (state.view === "followups") renderFollowupsView();
   if (state.view === "clients")   renderClientsView();
   if (state.view === "payments")  renderPaymentsView();
 }
 
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") { closeDrawer(); closeModal("connectModal"); toggleDatePopover(false); }
+  if (e.key === "Escape") { closeDrawer(); closeModal("connectModal"); closeModal("confirmDeleteModal"); toggleDatePopover(false); }
 });
 document.addEventListener("click", e => {
   const pop = document.getElementById("datePopover");
